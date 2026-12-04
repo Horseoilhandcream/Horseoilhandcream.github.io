@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Physics-informed generative models for structural novelty — Seokmin Park" data-title-ko="구조적 새로움을 겨냥하는 물리정보 생성모델 — 박석민">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics-informed generative models for structural novelty — Seokmin Park</title>
+<meta name="description" content="Note on PIGEN: introducing physics-informed generative models for targeting structural novelty in the exploration of chemical space (npj Computational Materials, 2026).">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta name="author" content="Seokmin Park">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lang.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <button type="button" data-set-lang="en">EN</button>
+    <span class="sep">/</span>
+    <button type="button" data-set-lang="ko">KR</button>
+  </div>
+
+  <header class="site-head">
+    <a class="site-name" href="../index.html" data-en="Seokmin Park" data-ko="박석민">Seokmin Park</a>
+    <p class="site-sub" data-en="Materials · Process · Computation" data-ko="소재 · 공정 · 계산">Materials · Process · Computation</p>
+    <nav>
+      <a href="../about.html" data-en="About" data-ko="소개">About</a>
+      <a href="../research.html" class="current" data-en="Research" data-ko="연구">Research</a>
+      <a href="../projects.html" data-en="Projects" data-ko="프로젝트">Projects</a>
+      <a href="../writing.html" data-en="Writing" data-ko="글">Writing</a>
+      <a href="../contact.html" data-en="Contact" data-ko="연락">Contact</a>
+    </nav>
+    <hr class="rule">
+  </header>
+
+  <article>
+    <p class="meta" style="margin-top:42px" data-en="Research note · npj Computational Materials · 4 December 2026" data-ko="연구 노트 · npj Computational Materials · 2026년 12월 4일">Research note · npj Computational Materials · 4 December 2026</p>
+
+    <h1 data-en="Introducing physics-informed generative models for targeting structural novelty in the exploration of chemical space"
+        data-ko="화학 공간 탐색에서 구조적 새로움을 겨냥하는 물리정보 생성모델">Introducing physics-informed generative models for targeting structural novelty in the exploration of chemical space</h1>
+
+    <p class="meta"><a href="https://doi.org/10.1038/s41524-026-02317-1">doi:10.1038/s41524-026-02317-1</a></p>
+
+    <figure>
+      <a href="../assets/pigen_fig1.png" target="_blank" rel="noopener"><img src="../assets/pigen_fig1.png" alt="Training and generation schematic of PIGEN: crystal structures as A, L, F tuples are progressively noised and denoised; compactness enters the compound loss; classifier-free guidance steers sampling toward compactness near 0.7 and high local-environment diversity."></a>
+      <figcaption data-en="Fig. 1 — Training and generation. (a) Structures as (A, L, F) tuples are noised and denoised; compactness C is computed at every diffusion step and enters the compound loss, and label dropout lets one model learn conditional and unconditional trajectories for classifier-free guidance. (b) At generation, guidance pushes sampling toward C ≈ 0.7 with high local-environment diversity; validation requires a plausible bonding graph (SPP &lt; 0.3) and low hull energy (&lt; 50 meV/atom)."
+                  data-ko="Fig. 1 — 학습과 생성. (a) (A, L, F) 튜플로 표현한 구조에 노이즈를 더하고 다시 걷어내며, 확산 단계마다 충전율 C를 계산해 복합 손실에 넣습니다. 라벨 드롭아웃으로 조건부·비조건부 경로를 한 모델이 함께 배워 classifier-free guidance가 가능합니다. (b) 생성 시에는 C ≈ 0.7과 높은 국소환경 다양성 쪽으로 표본을 밉니다. 검증은 결합 그래프 타당성(SPP &lt; 0.3)과 볼록껍질 에너지(&lt; 50 meV/atom)를 봅니다.">Fig. 1 — Training and generation. (a) Structures as (A, L, F) tuples are noised and denoised; compactness C is computed at every diffusion step and enters the compound loss, and label dropout lets one model learn conditional and unconditional trajectories for classifier-free guidance. (b) At generation, guidance pushes sampling toward C ≈ 0.7 with high local-environment diversity; validation requires a plausible bonding graph (SPP &lt; 0.3) and low hull energy (&lt; 50 meV/atom).</figcaption>
+    </figure>
+
+    <h2 data-en="Problem" data-ko="문제">Problem</h2>
+    <p data-en="Generative models for crystals are trained to reproduce the distribution of their training data, so they tend to repeat the structural motifs that are already common there. For discovery the aim is the opposite: many structures that are physically plausible yet sit outside what the model has seen, filtered cheaply enough that only a few have to go to DFT."
+       data-ko="결정 구조 생성모델은 학습 데이터의 분포를 재현하도록 훈련되기 때문에, 이미 흔한 구조 패턴을 반복하기 쉽습니다. 탐색에서 필요한 것은 반대입니다. 물리적으로 그럴듯하면서도 모델이 본 적 없는 구조를 대량으로 만들고, 그중 소수만 DFT로 넘어가도록 값싸게 걸러내야 합니다.">Generative models for crystals are trained to reproduce the distribution of their training data, so they tend to repeat the structural motifs that are already common there. For discovery the aim is the opposite: many structures that are physically plausible yet sit outside what the model has seen, filtered cheaply enough that only a few have to go to DFT.</p>
+
+    <h2 data-en="Approach" data-ko="방법">Approach</h2>
+    <ul class="dash">
+      <li data-en="PIGEN is built on DiffCSP and puts two descriptors directly into the training loss and the conditioning signal. Compactness C — the sum of atomic volumes divided by the cell volume — is a differentiable proxy for how tightly a structure packs. MLED sums a smoothed Shannon entropy over coordination polyhedra and chemical environments, so it measures local structural diversity."
+          data-ko="PIGEN은 DiffCSP를 바탕으로 두 지표를 학습 손실과 조건 신호에 직접 넣습니다. 충전율 C는 원자 부피 합을 단위세포 부피로 나눈 값으로, 구조가 얼마나 조밀하게 채워졌는지를 미분 가능한 형태로 나타냅니다. MLED는 배위 다면체와 화학 환경에 대한 섀넌 엔트로피를 부드럽게 더한 값으로, 국소 구조의 다양성을 잽니다.">PIGEN is built on DiffCSP and puts two descriptors directly into the training loss and the conditioning signal. Compactness C — the sum of atomic volumes divided by the cell volume — is a differentiable proxy for how tightly a structure packs. MLED sums a smoothed Shannon entropy over coordination polyhedra and chemical environments, so it measures local structural diversity.</li>
+      <li data-en="Label dropout trains the conditional and unconditional paths together, which allows classifier-free guidance to steer sampling toward C ≈ 0.7 and MLED &gt; 9 while keeping other targets under control."
+          data-ko="라벨 드롭아웃으로 조건부·비조건부 경로를 함께 학습해, classifier-free guidance로 C ≈ 0.7과 MLED &gt; 9 쪽으로 표본을 조향하면서 다른 목표도 함께 관리합니다.">Label dropout trains the conditional and unconditional paths together, which allows classifier-free guidance to steer sampling toward C ≈ 0.7 and MLED &gt; 9 while keeping other targets under control.</li>
+      <li data-en="Trained on Alex-MP-20 (607,684 structures, up to 20 atoms); generation extrapolates to 30 atoms."
+          data-ko="Alex-MP-20(607,684개 구조, 20원자 이하)으로 학습하고, 생성은 30원자까지 외삽합니다.">Trained on Alex-MP-20 (607,684 structures, up to 20 atoms); generation extrapolates to 30 atoms.</li>
+      <li data-en="Five cheap filters before DFT: bonding validity (SPP, removes about 24%), composition novelty (about 26%), 0.55 &lt; C &lt; 0.85 (18%), MLED &gt; 9 (top 15% of the training distribution), then a convex-hull energy within 50 meV/atom."
+          data-ko="DFT 앞에 값싼 다섯 단계의 거르기: 결합 타당성(SPP, 약 24% 제거), 조성 새로움(약 26%), 0.55 &lt; C &lt; 0.85(18%), MLED &gt; 9(학습 분포 상위 15%), 마지막으로 볼록껍질 에너지 50 meV/atom 이내.">Five cheap filters before DFT: bonding validity (SPP, removes about 24%), composition novelty (about 26%), 0.55 &lt; C &lt; 0.85 (18%), MLED &gt; 9 (top 15% of the training distribution), then a convex-hull energy within 50 meV/atom.</li>
+    </ul>
+
+    <h2 data-en="Results" data-ko="결과">Results</h2>
+    <ul class="dash">
+      <li data-en="Share of generated structures that pass every filter and are both plausible and new: 42.0 ± 0.5% with PIGEN conditioned on (MLED, C), against 21.7 ± 0.5% for the best MatterGen variant and 17.8 ± 0.5% for plain MatterGen."
+          data-ko="모든 필터를 통과하면서 그럴듯하고 새로운 구조의 비율은 (MLED, C) 조건의 PIGEN이 42.0 ± 0.5%였습니다. MatterGen 최고 변형이 21.7 ± 0.5%, 기본 MatterGen이 17.8 ± 0.5%입니다.">Share of generated structures that pass every filter and are both plausible and new: 42.0 ± 0.5% with PIGEN conditioned on (MLED, C), against 21.7 ± 0.5% for the best MatterGen variant and 17.8 ± 0.5% for plain MatterGen.</li>
+      <li data-en="With MLED conditioning, 43% of structures exceed the 99th percentile of the training distribution, against 24% with an energy condition; 67% match none of the top-100 ICSD prototypes, against 42%."
+          data-ko="MLED 조건에서는 43%의 구조가 학습 분포 99백분위를 넘었습니다(에너지 조건에서는 24%). 상위 100개 ICSD 프로토타입 어디에도 해당하지 않는 구조는 67%였습니다(에너지 조건에서는 42%).">With MLED conditioning, 43% of structures exceed the 99th percentile of the training distribution, against 24% with an energy condition; 67% match none of the top-100 ICSD prototypes, against 42%.</li>
+      <li data-en="A structural-convergence (CSP) check changes how the output should be read. A generated LiNb7N8 relaxes to the known W2C (hP3) type, stabilised by 214 meV/atom; Rb2Er4O7 relaxes to a stable structure absent from the ICSD, stabilised by 158 meV/atom."
+          data-ko="구조 수렴(CSP) 검증은 결과를 읽는 방식을 바꿉니다. 생성된 LiNb7N8은 알려진 W2C(hP3)형으로 수렴하며 214 meV/atom만큼 안정화됩니다. 반면 Rb2Er4O7은 ICSD에 없는 안정 구조로 수렴하며 158 meV/atom 안정화됩니다.">A structural-convergence (CSP) check changes how the output should be read. A generated LiNb7N8 relaxes to the known W2C (hP3) type, stabilised by 214 meV/atom; Rb2Er4O7 relaxes to a stable structure absent from the ICSD, stabilised by 158 meV/atom.</li>
+      <li data-en="The authors' conclusion follows from that: a generative model is most useful as a front end that points CSP at regions of chemical space worth relaxing, not as a machine that emits final structures."
+          data-ko="저자들의 결론도 여기서 나옵니다. 생성모델은 최종 구조를 뽑아 주는 기계라기보다, CSP를 돌려 볼 만한 화학 공간의 영역을 가리키는 앞단으로 쓸 때 가장 유용합니다.">The authors' conclusion follows from that: a generative model is most useful as a front end that points CSP at regions of chemical space worth relaxing, not as a machine that emits final structures.</li>
+    </ul>
+
+    <h2 data-en="Takeaway" data-ko="남는 것">Takeaway</h2>
+    <p data-en="Novelty is easy to measure and hard to mean. The honest part of this paper is that it reports both numbers: how far the generated structures move away from the training set, and how often they collapse back onto something already known once relaxation is allowed. The second number is the one a user of the model has to plan around."
+       data-ko="새로움은 재기 쉽고 뜻하기는 어렵습니다. 이 논문의 정직한 부분은 두 숫자를 함께 보고한다는 점입니다. 생성 구조가 학습 집합에서 얼마나 벗어나는지, 그리고 완화 계산을 허용하면 그중 얼마나 자주 이미 알려진 구조로 되돌아가는지. 모델을 쓰는 사람이 계획에 넣어야 하는 것은 두 번째 숫자입니다.">Novelty is easy to measure and hard to mean. The honest part of this paper is that it reports both numbers: how far the generated structures move away from the training set, and how often they collapse back onto something already known once relaxation is allowed. The second number is the one a user of the model has to plan around.</p>
+
+    <p class="back"><a href="../research.html" data-en="← All research notes" data-ko="← 연구 노트 전체">← All research notes</a></p>
+  </article>
+
+  <footer class="site-foot">
+    <span data-en="© 2026 Seokmin Park" data-ko="© 2026 박석민">© 2026 Seokmin Park</span>
+    <span data-en="Busan, Republic of Korea" data-ko="대한민국 부산">Busan, Republic of Korea</span>
+  </footer>
+
+</div>
+</body>
+</html>

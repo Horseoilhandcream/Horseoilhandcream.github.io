@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Research — Seokmin Park" data-title-ko="연구 — 박석민">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research — Seokmin Park</title>
+<meta name="description" content="Research notes: short reviews of recent papers in materials science, manufacturing and computational materials.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="author" content="Seokmin Park">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lang.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <button type="button" data-set-lang="en">EN</button>
+    <span class="sep">/</span>
+    <button type="button" data-set-lang="ko">KR</button>
+  </div>
+
+  <header class="site-head">
+    <a class="site-name" href="index.html" data-en="Seokmin Park" data-ko="박석민">Seokmin Park</a>
+    <p class="site-sub" data-en="Materials · Process · Computation" data-ko="소재 · 공정 · 계산">Materials · Process · Computation</p>
+    <nav>
+      <a href="about.html" data-en="About" data-ko="소개">About</a>
+      <a href="research.html" class="current" data-en="Research" data-ko="연구">Research</a>
+      <a href="projects.html" data-en="Projects" data-ko="프로젝트">Projects</a>
+      <a href="writing.html" data-en="Writing" data-ko="글">Writing</a>
+      <a href="contact.html" data-en="Contact" data-ko="연락">Contact</a>
+    </nav>
+    <hr class="rule">
+  </header>
+
+  <main>
+    <h1 data-en="Research Notes" data-ko="연구 노트">Research Notes</h1>
+
+    <p style="margin-top:26px"
+       data-en="Short reviews of recent papers, mostly in materials computation and manufacturing. Each note stays close to what the paper claims, what it actually measured, and what a reader should be careful about."
+       data-ko="최근 논문을 짧게 정리한 노트입니다. 주로 소재 계산과 제조 쪽입니다. 논문이 주장하는 것, 실제로 측정한 것, 읽는 사람이 조심해야 할 것을 중심으로 씁니다.">Short reviews of recent papers, mostly in materials computation and manufacturing. Each note stays close to what the paper claims, what it actually measured, and what a reader should be careful about.</p>
+
+    <div class="entry">
+      <p class="meta">4 Dec 2026 · npj Computational Materials</p>
+      <p class="title"><a href="posts/pigen.html"
+        data-en="Introducing physics-informed generative models for targeting structural novelty in the exploration of chemical space"
+        data-ko="화학 공간 탐색에서 구조적 새로움을 겨냥하는 물리정보 생성모델">Introducing physics-informed generative models for targeting structural novelty in the exploration of chemical space</a></p>
+      <p class="sum" data-en="PIGEN puts compactness and local-environment diversity into the diffusion loss and the conditioning signal, then filters cheaply. 42% of the surviving crystals are both plausible and outside the training distribution — against 22% for the best MatterGen variant. A structural-convergence check also shows many generated crystals point at a structure rather than being one."
+        data-ko="PIGEN은 확산 손실과 조건 신호에 충전율과 국소환경 다양성을 직접 넣고 값싸게 걸러냅니다. 살아남은 결정의 42%가 그럴듯하면서 학습 분포 밖이며, 이는 MatterGen 최고 변형의 22%와 대비됩니다. 구조 수렴(CSP) 검증은 생성 구조 다수가 특정 구조를 가리키는 포인터에 가깝다는 것도 보여 줍니다.">PIGEN puts compactness and local-environment diversity into the diffusion loss and the conditioning signal, then filters cheaply. 42% of the surviving crystals are both plausible and outside the training distribution — against 22% for the best MatterGen variant. A structural-convergence check also shows many generated crystals point at a structure rather than being one.</p>
+      <p class="links">
+        <a href="posts/pigen.html" data-en="Read note" data-ko="노트 읽기">Read note</a>
+        <span class="muted"> · </span>
+        <a href="https://doi.org/10.1038/s41524-026-02317-1">doi:10.1038/s41524-026-02317-1</a>
+      </p>
+    </div>
+
+    <div class="entry">
+      <p class="meta">4 Dec 2026 · npj Computational Materials</p>
+      <p class="title"><a href="posts/smco5.html"
+        data-en="A multi-objective active learning framework for accelerated identifying the intrinsic magnetic properties of SmCo5-based intermetallic compounds"
+        data-ko="SmCo5계 금속간화합물의 고유 자성 물성 탐색을 가속하는 다목적 능동학습 프레임워크">A multi-objective active learning framework for accelerated identifying the intrinsic magnetic properties of SmCo5-based intermetallic compounds</a></p>
+      <p class="sum" data-en="A closed loop of cheap first-principles calculations, an XGBoost surrogate with bootstrap uncertainty, and Pareto selection over 49,405 doped compositions. The result is a map of composition windows in three Sm(Co–Fe–X)5 families where formation energy stays negative while moment and Curie temperature rise together."
+        data-ko="저비용 제일원리 계산, 부트스트랩 불확실성을 붙인 XGBoost 대리모델, 그리고 49,405개 도핑 조성에 대한 파레토 선택으로 이루어진 폐루프입니다. 결과는 세 가지 Sm(Co–Fe–X)5 계열에서 생성에너지를 음수로 유지하면서 모멘트와 퀴리온도를 함께 올리는 조성 영역 지도입니다.">A closed loop of cheap first-principles calculations, an XGBoost surrogate with bootstrap uncertainty, and Pareto selection over 49,405 doped compositions. The result is a map of composition windows in three Sm(Co–Fe–X)5 families where formation energy stays negative while moment and Curie temperature rise together.</p>
+      <p class="links">
+        <a href="posts/smco5.html" data-en="Read note" data-ko="노트 읽기">Read note</a>
+        <span class="muted"> · </span>
+        <a href="https://doi.org/10.1038/s41524-026-02400-7">doi:10.1038/s41524-026-02400-7</a>
+      </p>
+    </div>
+
+    <p class="small" style="margin-top:38px"
+       data-en="Both papers appeared as advance online publications; the typeset versions may differ slightly."
+       data-ko="두 편 모두 온라인 우선 공개(Article in Press) 상태이며, 최종 조판본은 조금 달라질 수 있습니다.">Both papers appeared as advance online publications; the typeset versions may differ slightly.</p>
+  </main>
+
+  <footer class="site-foot">
+    <span data-en="© 2026 Seokmin Park" data-ko="© 2026 박석민">© 2026 Seokmin Park</span>
+    <span data-en="Busan, Republic of Korea" data-ko="대한민국 부산">Busan, Republic of Korea</span>
+  </footer>
+
+</div>
+</body>
+</html>

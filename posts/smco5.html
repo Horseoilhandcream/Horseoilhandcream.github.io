@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Multi-objective active learning for SmCo5 magnets — Seokmin Park" data-title-ko="SmCo5 자석을 위한 다목적 능동학습 — 박석민">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-objective active learning for SmCo5 magnets — Seokmin Park</title>
+<meta name="description" content="Note on a multi-objective active learning framework for the intrinsic magnetic properties of SmCo5-based intermetallic compounds (npj Computational Materials, 2026).">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta name="author" content="Seokmin Park">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lang.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <button type="button" data-set-lang="en">EN</button>
+    <span class="sep">/</span>
+    <button type="button" data-set-lang="ko">KR</button>
+  </div>
+
+  <header class="site-head">
+    <a class="site-name" href="../index.html" data-en="Seokmin Park" data-ko="박석민">Seokmin Park</a>
+    <p class="site-sub" data-en="Materials · Process · Computation" data-ko="소재 · 공정 · 계산">Materials · Process · Computation</p>
+    <nav>
+      <a href="../about.html" data-en="About" data-ko="소개">About</a>
+      <a href="../research.html" class="current" data-en="Research" data-ko="연구">Research</a>
+      <a href="../projects.html" data-en="Projects" data-ko="프로젝트">Projects</a>
+      <a href="../writing.html" data-en="Writing" data-ko="글">Writing</a>
+      <a href="../contact.html" data-en="Contact" data-ko="연락">Contact</a>
+    </nav>
+    <hr class="rule">
+  </header>
+
+  <article>
+    <p class="meta" style="margin-top:42px" data-en="Research note · npj Computational Materials · 4 December 2026" data-ko="연구 노트 · npj Computational Materials · 2026년 12월 4일">Research note · npj Computational Materials · 4 December 2026</p>
+
+    <h1 data-en="A multi-objective active learning framework for accelerated identifying the intrinsic magnetic properties of SmCo5-based intermetallic compounds"
+        data-ko="SmCo5계 금속간화합물의 고유 자성 물성 탐색을 가속하는 다목적 능동학습 프레임워크">A multi-objective active learning framework for accelerated identifying the intrinsic magnetic properties of SmCo5-based intermetallic compounds</h1>
+
+    <p class="meta"><a href="https://doi.org/10.1038/s41524-026-02400-7">doi:10.1038/s41524-026-02400-7</a></p>
+
+    <figure>
+      <a href="../assets/smco5_fig1.png" target="_blank" rel="noopener"><img src="../assets/smco5_fig1.png" alt="Schematic of the properties-oriented active learning loop for SmCo5-based alloys: dataset construction, feature engineering, model training, pre-screening, multi-objective optimisation, first-principles verification and data feedback."></a>
+      <figcaption data-en="Fig. 1 — The loop: (a) dataset construction, (b) feature engineering, (c) model training, (d) pre-screening, (e) multi-objective alloy selection, (f) first-principles verification and data feedback, (g) target composition space. Figure from the paper."
+                  data-ko="Fig. 1 — 고리의 구조: (a) 데이터셋 구축, (b) 특징 공학, (c) 모델 학습, (d) 사전 스크리닝, (e) 다목적 합금 선택, (f) 제일원리 검증과 데이터 환류, (g) 목표 조성 공간. 논문에서 인용.">Fig. 1 — The loop: (a) dataset construction, (b) feature engineering, (c) model training, (d) pre-screening, (e) multi-objective alloy selection, (f) first-principles verification and data feedback, (g) target composition space. Figure from the paper.</figcaption>
+    </figure>
+
+    <h2 data-en="Problem" data-ko="문제">Problem</h2>
+    <p data-en="In Sm2Co17-type permanent magnets, coercivity is set by nanoscale 1:5H precipitates — SmCo5-based — at the cell boundaries. Those precipitates are finely dispersed, compositionally inhomogeneous, and hard to grow as a single phase, so their intrinsic magnetic properties are difficult to measure directly. The obvious substitute, first-principles screening of the doped composition space of roughly 50,000 candidates, is too expensive to run exhaustively."
+       data-ko="Sm2Co17계 영구자석의 보자력은 셀 경계에 있는 나노 크기 1:5H 석출물, 곧 SmCo5계 석출물이 결정합니다. 이 석출물은 나노로 분산되어 있고 조성이 불균일하며 단상으로 키우기 어려워, 고유 자성 물성을 직접 측정하기가 쉽지 않습니다. 대안이 될 제일원리 전수 탐색도 문제입니다. 약 5만 개에 이르는 도핑 조성 공간을 모두 계산하는 비용은 감당하기 어렵습니다.">In Sm2Co17-type permanent magnets, coercivity is set by nanoscale 1:5H precipitates — SmCo5-based — at the cell boundaries. Those precipitates are finely dispersed, compositionally inhomogeneous, and hard to grow as a single phase, so their intrinsic magnetic properties are difficult to measure directly. The obvious substitute, first-principles screening of the doped composition space of roughly 50,000 candidates, is too expensive to run exhaustively.</p>
+
+    <h2 data-en="Approach" data-ko="방법">Approach</h2>
+    <ul class="dash">
+      <li data-en="Cheap first principles: EMTO-CPA with disordered local moments, holding c/a at 0.824 and simplifying the 2c+3g occupancy. The approximations cut the cost of each calculation by about a factor of 18, which is what makes a loop of repeated calculations affordable at all."
+          data-ko="저비용 제일원리 계산: 무질서 국소모멘트를 쓰는 EMTO-CPA에 c/a를 0.824로 고정하고 2c+3g 점유를 단순화했습니다. 이 근사로 계산 한 건의 비용이 약 18분의 1로 줄어, 반복 계산 고리를 돌릴 수 있게 됩니다.">Cheap first principles: EMTO-CPA with disordered local moments, holding c/a at 0.824 and simplifying the 2c+3g occupancy. The approximations cut the cost of each calculation by about a factor of 18, which is what makes a loop of repeated calculations affordable at all.</li>
+      <li data-en="A small, high-quality database: 99 single- and double-doped compositions computed for formation energy Ef, total magnetic moment mtotal and Curie temperature TC."
+          data-ko="작지만 정밀한 데이터베이스: 단일·이중 도핑 99개 조성에 대해 생성에너지 Ef, 총자기모멘트 mtotal, 퀴리온도 TC를 계산했습니다.">A small, high-quality database: 99 single- and double-doped compositions computed for formation energy Ef, total magnetic moment mtotal and Curie temperature TC.</li>
+      <li data-en="Surrogate model: 38 candidate features reduced to seven (Z, ρ, Ri, I1, E1, χs, ma) with a Pearson-correlation filter and a random-forest wrapper; XGBoost regressors with uncertainty from 1,000 bootstrap fits."
+          data-ko="대리모델: 후보 특징 38개를 피어슨 상관 필터와 랜덤포레스트 래퍼로 7개(Z, ρ, Ri, I1, E1, χs, ma)로 줄이고, XGBoost 회귀에 부트스트랩 1,000회로 불확실성을 붙였습니다.">Surrogate model: 38 candidate features reduced to seven (Z, ρ, Ri, I1, E1, χs, ma) with a Pearson-correlation filter and a random-forest wrapper; XGBoost regressors with uncertainty from 1,000 bootstrap fits.</li>
+      <li data-en="Hard pre-screening: 49,405 compositions filtered on Ef &lt; 0, mtotal ≥ 7.77 μB and TC ≥ 931 K, which leaves fewer than 500."
+          data-ko="강한 사전 스크리닝: 49,405개 조성을 Ef &lt; 0, mtotal ≥ 7.77 μB, TC ≥ 931 K로 걸러 500개 미만으로 줄였습니다.">Hard pre-screening: 49,405 compositions filtered on Ef &lt; 0, mtotal ≥ 7.77 μB and TC ≥ 931 K, which leaves fewer than 500.</li>
+      <li data-en="Active selection: five candidates per round (six in the first) taken from the Pareto front by crowding distance, then verified by first principles and fed back. Seven rounds."
+          data-ko="능동 선택: 회차마다 파레토 전선에서 크라우딩 거리로 5개(1회차는 6개)를 골라 제일원리로 검증하고 다시 데이터에 넣었습니다. 총 7회 반복입니다.">Active selection: five candidates per round (six in the first) taken from the Pareto front by crowding distance, then verified by first principles and fed back. Seven rounds.</li>
+    </ul>
+
+    <h2 data-en="Results" data-ko="결과">Results</h2>
+    <ul class="dash">
+      <li data-en="135 labelled points at the end (108 training, 27 test). R² = 0.99 for all three properties; test RMSE of 2.2 mRy (Ef), 0.18 μB (mtotal) and 33 K (TC)."
+          data-ko="최종 학습 데이터는 135개(학습 108, 시험 27)입니다. 세 물성 모두 R² = 0.99이고, 시험 RMSE는 Ef 2.2 mRy, mtotal 0.18 μB, TC 33 K입니다.">135 labelled points at the end (108 training, 27 test). R² = 0.99 for all three properties; test RMSE of 2.2 mRy (Ef), 0.18 μB (mtotal) and 33 K (TC).</li>
+      <li data-en="The model maps composition windows in three families — Sm(Co–Fe–Cu)5, Sm(Co–Fe–Mn)5 and Sm(Co–Fe–Ni)5 — where Ef stays negative while mtotal and TC both rise by more than 10%."
+          data-ko="모델은 세 계열, 곧 Sm(Co–Fe–Cu)5, Sm(Co–Fe–Mn)5, Sm(Co–Fe–Ni)5에서 Ef를 음수로 유지하면서 mtotal과 TC를 동시에 10% 이상 올리는 조성 영역을 그려 냅니다.">The model maps composition windows in three families — Sm(Co–Fe–Cu)5, Sm(Co–Fe–Mn)5 and Sm(Co–Fe–Ni)5 — where Ef stays negative while mtotal and TC both rise by more than 10%.</li>
+      <li data-en="Converted to 4πMs, the best candidates exceed the calculated SmCo5 value (9.72 kG) by more than 14%."
+          data-ko="4πMs로 환산하면 최상위 후보들은 계산된 SmCo5 값(9.72 kG)을 14% 이상 웃돕니다.">Converted to 4πMs, the best candidates exceed the calculated SmCo5 value (9.72 kG) by more than 14%.</li>
+    </ul>
+
+    <h2 data-en="A reading note" data-ko="읽으며 남긴 메모">A reading note</h2>
+    <p data-en="Equation 9 is printed as 0 ≤ CMn ≤ 0.1 and 2.1 ≤ 2CFe + CMn ≤ 1.25. The two bounds cannot both hold, so it looks like a typesetting error rather than a physical result. Worth checking against the final version before using the window."
+       data-ko="식 9는 0 ≤ CMn ≤ 0.1, 그리고 2.1 ≤ 2CFe + CMn ≤ 1.25로 인쇄되어 있습니다. 두 하한과 상한이 동시에 성립할 수 없어, 물리적 결과라기보다 조판 오류로 보입니다. 이 영역을 쓰기 전에 최종본과 대조해 볼 만합니다.">Equation 9 is printed as 0 ≤ CMn ≤ 0.1 and 2.1 ≤ 2CFe + CMn ≤ 1.25. The two bounds cannot both hold, so it looks like a typesetting error rather than a physical result. Worth checking against the final version before using the window.</p>
+
+    <h2 data-en="Takeaway" data-ko="남는 것">Takeaway</h2>
+    <p data-en="What transfers is not the specific alloy but the loop: a symmetry-fixed calculation cheap enough to repeat, a surrogate that reports its own uncertainty, and a selection rule that spends the next batch of calculations where the Pareto front is thin."
+       data-ko="가져갈 것은 특정 합금이 아니라 고리입니다. 반복할 수 있을 만큼 싼, 대칭을 고정한 계산, 자기 불확실성을 함께 내놓는 대리모델, 그리고 파레토 전선이 얇은 쪽에 다음 계산 묶음을 쓰는 선택 규칙입니다.">What transfers is not the specific alloy but the loop: a symmetry-fixed calculation cheap enough to repeat, a surrogate that reports its own uncertainty, and a selection rule that spends the next batch of calculations where the Pareto front is thin.</p>
+
+    <p class="back"><a href="../research.html" data-en="← All research notes" data-ko="← 연구 노트 전체">← All research notes</a></p>
+  </article>
+
+  <footer class="site-foot">
+    <span data-en="© 2026 Seokmin Park" data-ko="© 2026 박석민">© 2026 Seokmin Park</span>
+    <span data-en="Busan, Republic of Korea" data-ko="대한민국 부산">Busan, Republic of Korea</span>
+  </footer>
+
+</div>
+</body>
+</html>
