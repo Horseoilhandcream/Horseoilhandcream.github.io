@@ -97,8 +97,12 @@ nav a {
 nav a:hover,
 nav a.current { color: #111111; }
 
-/* Failures is the one nav item in red. */
-nav a.failures { color: #9a3d3d; }
+/* Failures is the one nav item in red, set in the loaded 700 face (not a synthetic bold). */
+nav a.failures {
+  color: #9a3d3d;
+  font-weight: 700;
+  font-synthesis: none;
+}
 nav a.failures:hover,
 nav a.failures.current { color: #6e2424; }
 
