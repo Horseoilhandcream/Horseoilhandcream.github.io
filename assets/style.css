@@ -97,6 +97,11 @@ nav a {
 nav a:hover,
 nav a.current { color: #111111; }
 
+/* Failures is the one nav item in red. */
+nav a.failures { color: #9a3d3d; }
+nav a.failures:hover,
+nav a.failures.current { color: #6e2424; }
+
 .rule {
   border: 0;
   border-top: 1px solid #111111;
@@ -194,6 +199,20 @@ ul.dash > li::before {
 .entry .sum { margin: 0 0 10px; color: #444444; }
 .entry .links { font-size: 14px; }
 
+/* A failure entry is three short parts. Labels stay in the same grey as other meta. */
+.entry.failure .part { margin: 0 0 12px; }
+.entry.failure .part:last-child { margin-bottom: 0; }
+.entry.failure .k {
+  display: block;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #9b9b9b;
+  margin: 0 0 2px;
+}
+html[lang="ko"] .entry.failure .k { letter-spacing: .08em; }
+
 /* ---------- article ---------- */
 
 .meta {
@@ -245,6 +264,10 @@ figcaption {
   body { font-size: 16.5px; }
   h1 { margin-top: 40px; font-size: 19.5px; }
   .lede { font-size: 17px; }
+}
+
+@media (max-width: 400px) {
+  nav a { margin: 0 5px; }
 }
 
 /* figures link to the full-size image (helps on narrow screens) */
