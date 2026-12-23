@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LangGraph의 State, Node, Edge, Reducer 및 조건부 Edge를 정리하고 실제 그래프 코드를 살펴보는 2026년 12월 22일 기술 노트.">
+  <meta name="author" content="Seokmin Park">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <title>LangGraph로 에이전트의 실행 흐름 설계하기 — 박석민</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: #fff; color: #111;
+      font-family: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", Batang, "바탕", Georgia, serif;
+      font-size: 17px; line-height: 1.85; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 60px 24px 100px; }
+    a { color: inherit; text-decoration: none; border-bottom: 1px solid #d8d8d8; }
+    a:hover { border-color: #111; }
+    a:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
+    .site-head { text-align: center; }
+    .site-name { font-size: 20px; letter-spacing: .12em; border: 0; }
+    .site-sub, .meta, .kicker, .back, figcaption {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+    .site-sub { margin: 9px 0 0; font-size: 11px; letter-spacing: .17em; color: #888; }
+    .site-nav { margin: 26px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 21px; }
+    .site-nav a { color: #666; border: 0; }
+    .site-nav .current { color: #111; }
+    .site-nav .failures { color: #9a3d3d; font-weight: 700; }
+    .rule { border: 0; border-top: 1px solid #111; margin: 22px 0 0; }
+    .article-head { margin: 44px 0 30px; }
+    .kicker { margin: 0 0 15px; font-size: 11px; letter-spacing: .15em; color: #777; }
+    h1 { font-size: clamp(25px, 4.6vw, 34px); line-height: 1.55; letter-spacing: -.035em; font-weight: 700; margin: 0 0 15px; }
+    .meta { color: #777; font-size: 12px; margin: 0; }
+    p { margin: 0 0 18px; }
+    .lead { font-size: 18px; line-height: 1.9; }
+    h2 { font-size: 23px; line-height: 1.55; font-weight: 700; margin: 51px 0 16px; letter-spacing: -.025em; scroll-margin-top: 18px; }
+    h3 { font-size: 18px; line-height: 1.6; margin: 31px 0 10px; font-weight: 700; }
+    ul, ol { padding-left: 22px; margin: 0 0 20px; }
+    li { margin: 0 0 7px; }
+    strong { font-weight: 700; }
+    blockquote { border-left: 2px solid #aaa; padding: 3px 0 3px 17px; margin: 24px 0; color: #444; }
+    blockquote p:last-child { margin-bottom: 0; }
+    .formula { color: #222; font-weight: 700; }
+    figure { margin: 25px 0; }
+    figcaption { font-size: 12px; line-height: 1.7; color: #777; margin-top: 9px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.75; }
+    th, td { border-bottom: 1px solid #e1e1e1; padding: 11px 10px; text-align: left; vertical-align: top; }
+    th { border-top: 1px solid #aaa; border-bottom: 1px solid #aaa; color: #444; font-weight: 700; background: #fafafa; }
+    .clue-table td:nth-child(2), .requirements-table td:first-child, .tool-table td:first-child { font-weight: 700; }
+    .clue-table th:first-child { width: 38%; }
+    .clue-table th:nth-child(2) { width: 29%; }
+    .requirements-table th:first-child { width: 15%; }
+    .requirements-table th:last-child { width: 25%; }
+    .tool-table th:first-child { width: 19%; }
+    .tool-table th:last-child { width: 17%; }
+    .example-def { margin: 2px 0 25px; }
+    .example-def dt { font-weight: 700; margin: 17px 0 3px; }
+    .example-def dd { margin: 0 0 12px; }
+    .source-note { margin-top: 48px; padding-top: 16px; border-top: 1px solid #bbb; font-size: 13px; color: #666; }
+    .back { margin: 33px 0 0; font-size: 13px; color: #555; }
+    .site-foot { border-top: 1px solid #ddd; padding-top: 15px; margin-top: 56px; display: flex; gap: 10px 20px; flex-wrap: wrap; justify-content: space-between; color: #888; font-size: 12px; }
+    @media (max-width: 480px) {
+      .wrap { padding: 32px 20px 70px; }
+      .site-nav { gap: 5px 14px; font-size: 13px; }
+      .article-head { margin-top: 32px; }
+      body { font-size: 16px; }
+      h2 { font-size: 21px; }
+      .clue-table { min-width: 490px; }
+      .requirements-table { min-width: 440px; }
+      .tool-table { min-width: 510px; }
+    }
+    @media print {
+      .site-nav, .back { display: none; }
+      .wrap { max-width: none; padding: 0; }
+      h2, h3 { break-after: avoid; }
+      tr { break-inside: avoid; }
+      a { border: 0; }
+      .table-wrap { overflow: visible; }
+    }
+
+    .article-head + section h2 { margin-top: 10px; }
+    .diagram { margin: 20px 0; }
+    .diagram img { display: block; width: 100%; height: auto; }
+    h4 { font-size: 16px; font-weight: 700; margin: 25px 0 10px; line-height: 1.6; }
+    .code-file { margin: 20px 0 7px; color: #666; font-family: Menlo, Consolas, monospace; font-size: 13px; }
+    pre {
+      margin: 0 0 23px;
+      padding: 16px 15px 16px 10px;
+      overflow-x: auto;
+      border: 1px solid #252a30;
+      background: #171a1e;
+      color: #d4d8de;
+      font-size: 13px;
+      line-height: 1.72;
+      tab-size: 4;
+      color-scheme: dark;
+    }
+    pre code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      white-space: pre;
+      font-family: Menlo, Consolas, "Liberation Mono", monospace;
+      counter-reset: code-line;
+    }
+    .code-line { counter-increment: code-line; }
+    .code-line::before {
+      content: counter(code-line);
+      display: inline-block;
+      width: 2ch;
+      margin-right: 2ch;
+      text-align: right;
+      color: #858b93;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tok-keyword { color: #ff8595; }
+    .tok-control { color: #c792ea; }
+    .tok-constant { color: #82aaff; }
+    .tok-type { color: #55d6bd; }
+    .tok-function { color: #e7d993; }
+    .tok-string { color: #a6cfff; }
+    .tok-number { color: #a9d2a6; }
+    .tok-comment { color: #83ab82; }
+    .tok-bracket { color: #e8c96d; }
+    .tok-operator { color: #d4d8de; }
+    @media (max-width: 480px) {
+      pre { padding: 12px 10px 12px 6px; font-size: 12px; }
+      .code-line::before { margin-right: 1.5ch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-head">
+      <a class="site-name" href="../index.html">박석민</a>
+      <p class="site-sub">소재 · 공정 · 계산</p>
+      <nav class="site-nav" aria-label="사이트 메뉴">
+        <a href="../about.html">소개</a>
+        <a href="../research.html">연구</a>
+        <a href="../projects.html">프로젝트</a>
+        <a class="current" href="../writing.html">글</a>
+        <a class="failures" href="../failures.html">실패</a>
+        <a href="../contact.html">연락</a>
+      </nav>
+      <hr class="rule">
+    </header>
+    <main>
+      <article>
+        <header class="article-head">
+          <p class="kicker">AI 에이전트 교육 · 기술 노트</p>
+          <h1>LangGraph로 에이전트의 실행 흐름 설계하기</h1>
+          <p class="meta"><time datetime="2026-12-22">2026.12.22.</time> · 박석민</p>
+        </header>
+
+        <section aria-labelledby="why">
+          <h2 id="why">왜 LangGraph를 사용하는가?</h2>
+          <figure>
+            <div class="table-wrap" tabindex="0" aria-label="LangChain과 LangGraph의 적용 상황">
+              <table>
+                <thead><tr><th scope="col">상황</th><th scope="col">적합한 도구</th></tr></thead>
+                <tbody>
+                  <tr><td>기본적인 에이전트를 빠르게 구현</td><td>LangChain</td></tr>
+                  <tr><td>상태와 실행 흐름을 세밀하게 제어</td><td>LangGraph</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </figure>
+          <p>즉, <strong>에이전트의 상태와 실행 흐름을 목적에 맞게 직접 설계하고 제어하기 위해 LangGraph를 사용한다.</strong></p>
+        </section>
+
+        <section aria-labelledby="components">
+          <h2 id="components">LangGraph의 기본 구성 요소</h2>
+          <figure class="diagram">
+            <img src="../assets/langgraph-state-node-edge-reducer.png" alt="Node A와 Node B는 Edge로 연결되고, State를 읽어 반환한 값은 Reducer를 거쳐 State에 반영되는 구조.">
+          </figure>
+          <p><strong>State</strong>는 Node들이 공유하고 갱신하는 데이터이다.</p>
+          <p><strong>Node</strong>는 State를 받아 작업을 수행하고 갱신할 값을 반환하는 함수이며, <strong>Edge</strong>는 Node 간의 실행 경로를 정의한다.</p>
+          <p>Node가 반환한 값으로 State가 갱신된다.<br>
+            이때 <strong>Reducer</strong>는 State의 기존 값과 새로운 값을 어떤 규칙으로 결합할지 정의한다.</p>
+          <p>다음 Node는 갱신된 State를 전달받으며, Edge는 실행 순서를 결정한다.</p>
+        </section>
+
+        <section aria-labelledby="conditional-edge">
+          <h2 id="conditional-edge">조건부 Edge (Conditional Edge)</h2>
+          <figure class="diagram">
+            <img src="../assets/langgraph-conditional-edge.png" alt="일반 Edge는 Node A에서 Node B로 연결된다. 조건부 Edge는 Routing Function이 Node B 또는 Node C를 선택한다.">
+          </figure>
+          <p>일반 Edge는 미리 정해진 Node로 이동한다.</p>
+          <p>조건부 Edge는 라우팅 함수가 State의 값을 확인하고, 반환값에 따라 다음에 실행할 Node를 결정한다.</p>
+        </section>
+
+        <section aria-labelledby="code-example">
+          <h2 id="code-example">실제 코드 예시</h2>
+          <h3>1. 기본 그래프</h3>
+          <figure class="diagram">
+            <img src="../assets/langgraph-basic-graph.png" alt="START에서 chatbot을 실행하고 END에서 종료하는 기본 그래프.">
+          </figure>
+          <p><strong>chatbot</strong>은 그래프에서 작업을 수행하는 하나의 Node이다.<br>
+            State는 그래프가 관리하며, Edge는 START, chatbot, END 사이의 실행 경로를 정의한다.<br>
+            START와 END는 실제 작업을 수행하는 함수 대신 그래프의 시작과 종료를 나타내는 특별한 지점이다.</p>
+          <p class="code-file">06_stategraph.py</p>
+          <h4>실행 준비</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-control">from</span> typing <span class="tok-control">import</span> <span class="tok-type">TypedDict</span><span class="tok-operator">,</span> <span class="tok-type">Annotated</span></span>
+<span class="code-line"><span class="tok-control">from</span> operator <span class="tok-control">import</span> add</span>
+<span class="code-line"><span class="tok-control">from</span> langgraph<span class="tok-operator">.</span>graph <span class="tok-control">import</span> <span class="tok-type">StateGraph</span><span class="tok-operator">,</span> <span class="tok-constant">START</span><span class="tok-operator">,</span> <span class="tok-constant">END</span></span>
+<span class="code-line"><span class="tok-control">from</span> langchain_google_genai <span class="tok-control">import</span> <span class="tok-type">ChatGoogleGenerativeAI</span></span>
+<span class="code-line"><span class="tok-control">from</span> dotenv <span class="tok-control">import</span> load_dotenv</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-function">load_dotenv</span><span class="tok-bracket">(</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">llm <span class="tok-operator">=</span> <span class="tok-type">ChatGoogleGenerativeAI</span><span class="tok-bracket">(</span>model <span class="tok-operator">=</span> <span class="tok-string">&quot;gemini-helium&quot;</span><span class="tok-bracket">)</span></span></code></pre>
+
+          <h4>State 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-comment"># 그래프 상태 정의</span></span>
+<span class="code-line"><span class="tok-keyword">class</span> <span class="tok-type">InputState</span><span class="tok-bracket">(</span><span class="tok-type">TypedDict</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    question<span class="tok-operator">:</span> <span class="tok-type">str</span> <span class="tok-comment"># 사용자의 입력</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-keyword">class</span> <span class="tok-type">OutputState</span><span class="tok-bracket">(</span><span class="tok-type">TypedDict</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    answer<span class="tok-operator">:</span> <span class="tok-type">str</span> <span class="tok-comment"># ai가 생성한 답변</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment"># 그래프의 입력과 출력에 서로 다른 스키마를 사용할 수 있음</span></span>
+<span class="code-line"><span class="tok-comment"># 입력과 출력에 필요한 최소한의 키만 정의할 수 있음</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-keyword">class</span> <span class="tok-type">OverallState</span><span class="tok-bracket">(</span><span class="tok-type">TypedDict</span><span class="tok-bracket">)</span><span class="tok-operator">:</span> <span class="tok-comment"># 그래프의 전체 상태</span></span>
+<span class="code-line">    messages<span class="tok-operator">:</span> <span class="tok-type">Annotated</span><span class="tok-bracket">[</span><span class="tok-type">list</span><span class="tok-bracket">[</span><span class="tok-type">str</span><span class="tok-bracket">]</span><span class="tok-operator">,</span> add<span class="tok-bracket">]</span></span>
+<span class="code-line">    question<span class="tok-operator">:</span> <span class="tok-type">str</span></span>
+<span class="code-line">    answer<span class="tok-operator">:</span> <span class="tok-type">str</span></span></code></pre>
+          <p>InputState는 그래프의 입력, OutputState는 최종 출력, OverallState는 그래프 내부에서 공유하는 전체 상태이다.</p>
+
+          <h4>Node 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-comment"># 챗봇의 작업을 수행할 노드</span></span>
+<span class="code-line"><span class="tok-keyword">def</span> <span class="tok-function">chatbot</span><span class="tok-bracket">(</span>state<span class="tok-operator">:</span> <span class="tok-type">InputState</span><span class="tok-bracket">)</span> <span class="tok-operator">-&gt;</span> <span class="tok-type">OverallState</span><span class="tok-operator">:</span></span>
+<span class="code-line">    question <span class="tok-operator">=</span> state<span class="tok-bracket">[</span><span class="tok-string">&quot;question&quot;</span><span class="tok-bracket">]</span></span>
+<span class="code-line">    response <span class="tok-operator">=</span> llm<span class="tok-operator">.</span><span class="tok-function">invoke</span><span class="tok-bracket">(</span>question<span class="tok-bracket">)</span></span>
+<span class="code-line">    <span class="tok-control">return</span> <span class="tok-bracket">{</span></span>
+<span class="code-line">        <span class="tok-string">&quot;answer&quot;</span> <span class="tok-operator">:</span> response<span class="tok-operator">.</span>text<span class="tok-operator">,</span></span>
+<span class="code-line">        <span class="tok-string">&quot;messages&quot;</span> <span class="tok-operator">:</span> <span class="tok-bracket">[</span>question<span class="tok-operator">,</span> response<span class="tok-operator">.</span>text<span class="tok-bracket">]</span></span>
+<span class="code-line">    <span class="tok-bracket">}</span></span></code></pre>
+          <p>chatbot은 State의 question을 읽어 LLM을 호출하고, answer와 messages의 갱신값을 반환한다.</p>
+
+          <h4>그래프 구성 및 실행</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-comment"># 위에서 정의한 상태 기반의 그래프 구축</span></span>
+<span class="code-line">graph_builder <span class="tok-operator">=</span> <span class="tok-type">StateGraph</span><span class="tok-bracket">(</span> <span class="tok-comment"># 그래프 객체 생성</span></span>
+<span class="code-line">    <span class="tok-type">OverallState</span><span class="tok-operator">,</span></span>
+<span class="code-line">    input_schema <span class="tok-operator">=</span> <span class="tok-type">InputState</span><span class="tok-operator">,</span> <span class="tok-comment"># 입력 스키마</span></span>
+<span class="code-line">    output_schema <span class="tok-operator">=</span> <span class="tok-type">OutputState</span> <span class="tok-comment"># 출력 스키마</span></span>
+<span class="code-line"><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_node</span><span class="tok-bracket">(</span><span class="tok-string">&quot;chatbot&quot;</span><span class="tok-operator">,</span> chatbot<span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_edge</span><span class="tok-bracket">(</span><span class="tok-constant">START</span><span class="tok-operator">,</span> <span class="tok-string">&quot;chatbot&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_edge</span><span class="tok-bracket">(</span><span class="tok-string">&quot;chatbot&quot;</span><span class="tok-operator">,</span> <span class="tok-constant">END</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph <span class="tok-operator">=</span> graph_builder<span class="tok-operator">.</span><span class="tok-function">compile</span><span class="tok-bracket">(</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment"># print(graph.get_graph().draw_mermaid())</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-function">print</span><span class="tok-bracket">(</span>graph<span class="tok-operator">.</span><span class="tok-function">invoke</span><span class="tok-bracket">(</span><span class="tok-bracket">{</span><span class="tok-string">&quot;question&quot;</span><span class="tok-operator">:</span> <span class="tok-string">&quot;대한민국의 수도는 어디인가요?&quot;</span><span class="tok-bracket">}</span><span class="tok-bracket">)</span><span class="tok-bracket">)</span></span></code></pre>
+          <p>StateGraph에 상태 스키마를 전달하고 chatbot 함수를 Node로 등록한다.<br>
+            START에서 chatbot으로, chatbot에서 END로 Edge를 연결한 뒤 컴파일하고 실행한다.<br>
+            최종 출력은 OutputState에 정의된 answer이다.</p>
+
+          <h3>2. 조건부 Edge가 추가된 그래프</h3>
+          <figure class="diagram">
+            <img src="../assets/langgraph-conditional-graph.png" alt="START에서 chatbot 실행 후 라우팅 함수가 True를 반환하면 summary를 실행하고 END로 이동하며, False이면 바로 END로 이동한다.">
+          </figure>
+          <p class="code-file">05_node.py</p>
+          <h4>실행 준비</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-control">from</span> typing <span class="tok-control">import</span> <span class="tok-type">TypedDict</span><span class="tok-operator">,</span> <span class="tok-type">Annotated</span></span>
+<span class="code-line"><span class="tok-control">from</span> operator <span class="tok-control">import</span> add</span>
+<span class="code-line"><span class="tok-control">from</span> langgraph<span class="tok-operator">.</span>graph <span class="tok-control">import</span> <span class="tok-type">StateGraph</span><span class="tok-operator">,</span> <span class="tok-constant">START</span><span class="tok-operator">,</span> <span class="tok-constant">END</span></span></code></pre>
+
+          <h4>State 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-keyword">class</span> <span class="tok-type">State</span><span class="tok-bracket">(</span><span class="tok-type">TypedDict</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    messages<span class="tok-operator">:</span> <span class="tok-type">Annotated</span><span class="tok-bracket">[</span><span class="tok-type">list</span><span class="tok-bracket">[</span><span class="tok-type">str</span><span class="tok-bracket">]</span><span class="tok-operator">,</span> add<span class="tok-bracket">]</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph <span class="tok-operator">=</span> <span class="tok-type">StateGraph</span><span class="tok-bracket">(</span><span class="tok-type">State</span><span class="tok-bracket">)</span></span></code></pre>
+          <p>messages를 공유하는 State를 정의하며, add Reducer를 통해 각 Node가 반환한 메시지를 누적한다.</p>
+
+          <h4>Node 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-keyword">def</span> <span class="tok-function">chatbot</span><span class="tok-bracket">(</span>state<span class="tok-operator">:</span> <span class="tok-type">State</span><span class="tok-bracket">)</span><span class="tok-operator">:</span> <span class="tok-comment"># state는 현재 그래프가 가지고 있는 상태값</span></span>
+<span class="code-line">    question <span class="tok-operator">=</span> state<span class="tok-bracket">[</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-bracket">]</span></span>
+<span class="code-line">    answer <span class="tok-operator">=</span> <span class="tok-string">f&quot;사용자 입력을 그대로 반환하는 챗봇입니다. {question} 라는 질문을 받았습니다.&quot;</span></span>
+<span class="code-line">    <span class="tok-comment"># 입력받은 state의 &quot;messages&quot; 키를 읽어 question 이라는 변수로 저장하고</span></span>
+<span class="code-line">    <span class="tok-comment"># answer라는 변수를 통해 반환할 메시지를 입력</span></span>
+<span class="code-line">    <span class="tok-control">return</span> <span class="tok-bracket">{</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">:</span> <span class="tok-bracket">[</span>answer<span class="tok-bracket">]</span><span class="tok-bracket">}</span> <span class="tok-comment"># answer 변수를 messages 키에 담아 반환</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-keyword">def</span> <span class="tok-function">summary</span><span class="tok-bracket">(</span>state<span class="tok-operator">:</span> <span class="tok-type">State</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    long_answer <span class="tok-operator">=</span> state<span class="tok-bracket">[</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-bracket">]</span><span class="tok-bracket">[</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-bracket">]</span> <span class="tok-comment"># chatbot이 만든 답변</span></span>
+<span class="code-line">    summarized <span class="tok-operator">=</span> <span class="tok-string">f&quot;[요약] {long_answer[:100]}...&quot;</span> <span class="tok-comment"># 앞 100자만 남기는 요약</span></span>
+<span class="code-line">    <span class="tok-control">return</span> <span class="tok-bracket">{</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">:</span> <span class="tok-bracket">[</span>summarized<span class="tok-bracket">]</span><span class="tok-bracket">}</span></span></code></pre>
+          <p>chatbot은 사용자 입력을 바탕으로 답변을 만든다.<br>
+            summary는 chatbot이 만든 답변의 앞 100자를 요약 메시지로 추가한다.</p>
+
+          <h4>라우팅 함수</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-keyword">def</span> <span class="tok-function">routing_function</span><span class="tok-bracket">(</span>state<span class="tok-operator">:</span> <span class="tok-type">State</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    <span class="tok-control">if</span> <span class="tok-function">len</span><span class="tok-bracket">(</span>state<span class="tok-bracket">[</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-bracket">]</span><span class="tok-bracket">[</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-bracket">]</span><span class="tok-bracket">)</span> <span class="tok-operator">&gt;</span> <span class="tok-number">1000</span><span class="tok-operator">:</span></span>
+<span class="code-line">        <span class="tok-control">return</span> <span class="tok-constant">True</span></span>
+<span class="code-line">    <span class="tok-control">return</span> <span class="tok-constant">False</span></span></code></pre>
+          <p>State에 저장된 마지막 답변의 길이가 1000자를 초과하는지 확인하여 True 또는 False를 반환한다.</p>
+
+          <h4>조건부 Edge 추가 및 실행</h4>
+          <pre><code class="language-python"><span class="code-line">graph<span class="tok-operator">.</span><span class="tok-function">add_node</span><span class="tok-bracket">(</span><span class="tok-string">&quot;chatbot&quot;</span><span class="tok-operator">,</span> chatbot<span class="tok-bracket">)</span> <span class="tok-comment"># 구현한 노드를 그래프에 추가</span></span>
+<span class="code-line">graph<span class="tok-operator">.</span><span class="tok-function">add_node</span><span class="tok-bracket">(</span><span class="tok-string">&quot;summary&quot;</span><span class="tok-operator">,</span> summary<span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph<span class="tok-operator">.</span><span class="tok-function">add_edge</span><span class="tok-bracket">(</span><span class="tok-constant">START</span><span class="tok-operator">,</span> <span class="tok-string">&quot;chatbot&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line"><span class="tok-comment"># graph.add_edge(&quot;chatbot&quot;, END)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment"># 조건부 엣지 추가</span></span>
+<span class="code-line">graph<span class="tok-operator">.</span><span class="tok-function">add_conditional_edges</span><span class="tok-bracket">(</span><span class="tok-string">&quot;chatbot&quot;</span><span class="tok-operator">,</span></span>
+<span class="code-line">                            routing_function<span class="tok-operator">,</span></span>
+<span class="code-line">                            <span class="tok-bracket">{</span><span class="tok-constant">True</span><span class="tok-operator">:</span> <span class="tok-string">&quot;summary&quot;</span><span class="tok-operator">,</span> <span class="tok-constant">False</span><span class="tok-operator">:</span> <span class="tok-constant">END</span><span class="tok-bracket">}</span><span class="tok-bracket">)</span></span>
+<span class="code-line">graph<span class="tok-operator">.</span><span class="tok-function">add_edge</span><span class="tok-bracket">(</span><span class="tok-string">&quot;summary&quot;</span><span class="tok-operator">,</span> <span class="tok-constant">END</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment"># node_a로부터 node_b로 향하는 엣지를 추가하고 싶다면</span></span>
+<span class="code-line"><span class="tok-comment"># graph.add_edge(&quot;node_a&quot;, &quot;node_b&quot;)</span></span>
+<span class="code-line"></span>
+<span class="code-line">app <span class="tok-operator">=</span> graph<span class="tok-operator">.</span><span class="tok-function">compile</span><span class="tok-bracket">(</span><span class="tok-bracket">)</span> <span class="tok-comment"># 그래프 컴파일</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment"># 그래프 실행</span></span>
+<span class="code-line">result <span class="tok-operator">=</span> app<span class="tok-operator">.</span><span class="tok-function">invoke</span><span class="tok-bracket">(</span><span class="tok-bracket">{</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">:</span> <span class="tok-bracket">[</span><span class="tok-string">&quot;안녕하세요&quot;</span><span class="tok-bracket">]</span><span class="tok-bracket">}</span><span class="tok-bracket">)</span></span>
+<span class="code-line"><span class="tok-function">print</span><span class="tok-bracket">(</span>result<span class="tok-bracket">)</span></span></code></pre>
+          <p>라우팅 함수가 True를 반환하면 summary Node를 실행한 뒤 END로 이동하고,<br>
+            False를 반환하면 바로 END로 이동한다.</p>
+          <p>두 그래프의 핵심적인 차이는 <strong>State의 값에 따라 다음 실행 경로를 결정할 수 있다는 점</strong>이다.</p>
+        </section>
+
+        <aside class="source-note" aria-label="참고자료">
+          참고자료 — 부경대학교 AI 에이전트 설계·구현 프로젝트(중급), 「랭그래프로 구현하는 AI 에이전트」, 2026.12.22 공유 교안, pp. 4–39.<br>
+          실습 코드 — langgraph_basic/06_stategraph.py, langgraph_basic/05_node.py.
+        </aside>
+      </article>
+      <p class="back"><a href="ai-agent-education.html">← 부경대 AI 에이전트 교육</a></p>
+    </main>
+    <footer class="site-foot"><span>© 2026 박석민</span><span>대한민국 부산</span></footer>
+  </div>
+</body>
+</html>
