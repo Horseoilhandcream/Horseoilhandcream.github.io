@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LangGraph로 도구 호출 웹 검색 에이전트를 설계하고 구현하는 12월 23일 기술 노트.">
+  <meta name="author" content="Seokmin Park">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <title>LangGraph로 웹 검색 에이전트 구현하기 — 박석민</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: #fff; color: #111;
+      font-family: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", Batang, "바탕", Georgia, serif;
+      font-size: 17px; line-height: 1.85; word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 60px 24px 100px; }
+    a { color: inherit; text-decoration: none; border-bottom: 1px solid #d8d8d8; }
+    a:hover { border-color: #111; }
+    a:focus-visible { outline: 2px solid #555; outline-offset: 4px; }
+    .site-head { text-align: center; }
+    .site-name { font-size: 20px; letter-spacing: .12em; border: 0; }
+    .site-sub, .meta, .kicker, .back, figcaption {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+    .site-sub { margin: 9px 0 0; font-size: 11px; letter-spacing: .17em; color: #888; }
+    .site-nav { margin: 26px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 21px; }
+    .site-nav a { color: #666; border: 0; }
+    .site-nav .current { color: #111; }
+    .site-nav .failures { color: #9a3d3d; font-weight: 700; }
+    .rule { border: 0; border-top: 1px solid #111; margin: 22px 0 0; }
+    .article-head { margin: 44px 0 30px; }
+    .kicker { margin: 0 0 15px; font-size: 11px; letter-spacing: .15em; color: #777; }
+    h1 { font-size: clamp(25px, 4.6vw, 34px); line-height: 1.55; letter-spacing: -.035em; font-weight: 700; margin: 0 0 15px; }
+    .meta { color: #777; font-size: 12px; margin: 0; }
+    p { margin: 0 0 18px; }
+    .lead { font-size: 18px; line-height: 1.9; }
+    h2 { font-size: 23px; line-height: 1.55; font-weight: 700; margin: 51px 0 16px; letter-spacing: -.025em; scroll-margin-top: 18px; }
+    h3 { font-size: 18px; line-height: 1.6; margin: 31px 0 10px; font-weight: 700; }
+    ul, ol { padding-left: 22px; margin: 0 0 20px; }
+    li { margin: 0 0 7px; }
+    strong { font-weight: 700; }
+    blockquote { border-left: 2px solid #aaa; padding: 3px 0 3px 17px; margin: 24px 0; color: #444; }
+    blockquote p:last-child { margin-bottom: 0; }
+    .formula { color: #222; font-weight: 700; }
+    figure { margin: 25px 0; }
+    figcaption { font-size: 12px; line-height: 1.7; color: #777; margin-top: 9px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.75; }
+    th, td { border-bottom: 1px solid #e1e1e1; padding: 11px 10px; text-align: left; vertical-align: top; }
+    th { border-top: 1px solid #aaa; border-bottom: 1px solid #aaa; color: #444; font-weight: 700; background: #fafafa; }
+    .clue-table td:nth-child(2), .requirements-table td:first-child, .tool-table td:first-child { font-weight: 700; }
+    .clue-table th:first-child { width: 38%; }
+    .clue-table th:nth-child(2) { width: 29%; }
+    .requirements-table th:first-child { width: 15%; }
+    .requirements-table th:last-child { width: 25%; }
+    .tool-table th:first-child { width: 19%; }
+    .tool-table th:last-child { width: 17%; }
+    .example-def { margin: 2px 0 25px; }
+    .example-def dt { font-weight: 700; margin: 17px 0 3px; }
+    .example-def dd { margin: 0 0 12px; }
+    .source-note { margin-top: 48px; padding-top: 16px; border-top: 1px solid #bbb; font-size: 13px; color: #666; }
+    .back { margin: 33px 0 0; font-size: 13px; color: #555; }
+    .site-foot { border-top: 1px solid #ddd; padding-top: 15px; margin-top: 56px; display: flex; gap: 10px 20px; flex-wrap: wrap; justify-content: space-between; color: #888; font-size: 12px; }
+    @media (max-width: 480px) {
+      .wrap { padding: 32px 20px 70px; }
+      .site-nav { gap: 5px 14px; font-size: 13px; }
+      .article-head { margin-top: 32px; }
+      body { font-size: 16px; }
+      h2 { font-size: 21px; }
+      .clue-table { min-width: 490px; }
+      .requirements-table { min-width: 440px; }
+      .tool-table { min-width: 510px; }
+    }
+    @media print {
+      .site-nav, .back { display: none; }
+      .wrap { max-width: none; padding: 0; }
+      h2, h3 { break-after: avoid; }
+      tr { break-inside: avoid; }
+      a { border: 0; }
+      .table-wrap { overflow: visible; }
+    }
+
+    .article-head + section h2 { margin-top: 10px; }
+    .diagram { margin: 20px 0; }
+    .diagram img { display: block; width: 100%; height: auto; }
+    h4 { font-size: 16px; font-weight: 700; margin: 25px 0 10px; line-height: 1.6; }
+    .code-file { margin: 20px 0 7px; color: #666; font-family: Menlo, Consolas, monospace; font-size: 13px; }
+    pre {
+      margin: 0 0 23px;
+      padding: 16px 15px 16px 10px;
+      overflow-x: auto;
+      border: 1px solid #252a30;
+      background: #171a1e;
+      color: #d4d8de;
+      font-size: 13px;
+      line-height: 1.72;
+      tab-size: 4;
+      color-scheme: dark;
+    }
+    pre code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      white-space: pre;
+      font-family: Menlo, Consolas, "Liberation Mono", monospace;
+      counter-reset: code-line;
+    }
+    .code-line { counter-increment: code-line; }
+    .code-line::before {
+      content: counter(code-line);
+      display: inline-block;
+      width: 2ch;
+      margin-right: 2ch;
+      text-align: right;
+      color: #858b93;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tok-keyword { color: #ff8595; }
+    .tok-control { color: #c792ea; }
+    .tok-constant { color: #82aaff; }
+    .tok-type { color: #55d6bd; }
+    .tok-function { color: #e7d993; }
+    .tok-string { color: #a6cfff; }
+    .tok-number { color: #a9d2a6; }
+    .tok-comment { color: #83ab82; }
+    .tok-bracket { color: #e8c96d; }
+    .tok-operator { color: #d4d8de; }
+    @media (max-width: 480px) {
+      pre { padding: 12px 10px 12px 6px; font-size: 12px; }
+      .code-line::before { margin-right: 1.5ch; }
+    }
+    .execution-table td:first-child { white-space: nowrap; }
+    @media (max-width: 480px) { .execution-table { min-width: 480px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-head">
+      <a class="site-name" href="../index.html">박석민</a>
+      <p class="site-sub">소재 · 공정 · 계산</p>
+      <nav class="site-nav" aria-label="사이트 메뉴">
+        <a href="../about.html">소개</a>
+        <a href="../research.html">연구</a>
+        <a href="../projects.html">프로젝트</a>
+        <a class="current" href="../writing.html">글</a>
+        <a class="failures" href="../failures.html">실패</a>
+        <a href="../contact.html">연락</a>
+      </nav>
+      <hr class="rule">
+    </header>
+    <main>
+      <article>
+        <header class="article-head">
+          <p class="kicker">AI 에이전트 교육 · 기술 노트</p>
+          <h1>LangGraph로 웹 검색 에이전트 구현하기</h1>
+          <p class="meta"><time datetime="2026-12-23">2026.12.23.</time> · 박석민</p>
+        </header>
+
+        <section aria-labelledby="why">
+          <h2 id="why">왜 LLM에 외부 도구를 연결하는가?</h2>
+          <figure>
+            <div class="table-wrap" tabindex="0" aria-label="LLM에 검색 도구를 연결하는 이유">
+              <table>
+                <thead><tr><th scope="col">LLM만 사용할 때</th><th scope="col">검색 도구를 연결할 때</th></tr></thead>
+                <tbody>
+                  <tr><td>학습 이후의 최신 정보에 접근하기 어려움</td><td>웹에서 최신 정보를 검색할 수 있음</td></tr>
+                  <tr><td>근거 없이 답변을 생성할 가능성이 있음</td><td>검색 결과를 근거로 답변할 수 있음</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </figure>
+          <p>즉, <strong>LLM이 필요로 하는 외부 정보나 기능에 접근할 수 있도록 도구를 연결한다.</strong></p>
+        </section>
+
+        <section aria-labelledby="binding">
+          <h2 id="binding">Tool Binding과 Tool Call</h2>
+          <ul>
+            <li><strong>Tool Binding</strong> — LLM에 사용할 수 있는 도구 목록을 연결하는 과정</li>
+            <li><strong>Tool Call</strong> — LLM이 필요한 도구를 선택하고, 도구 이름과 입력값을 담아 호출을 요청하는 과정</li>
+          </ul>
+          <p>예를 들어 웹 검색 도구를 연결한 경우 다음과 같이 동작한다.</p>
+          <figure>
+            <div class="table-wrap" tabindex="0" aria-label="질문에 따른 도구 호출 여부">
+              <table>
+                <thead><tr><th scope="col">질문</th><th scope="col">LLM의 판단</th></tr></thead>
+                <tbody>
+                  <tr><td>안녕</td><td>바로 답변</td></tr>
+                  <tr><td>2026년 AI 트렌드는 무엇인가요?</td><td>tavily_search 호출 요청</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </figure>
+          <p><strong>LLM은 도구 호출을 요청하고, 실제 실행은 Tool Node가 담당한다.</strong></p>
+        </section>
+
+        <section aria-labelledby="messages">
+          <h2 id="messages">HumanMessage, AIMessage, ToolMessage</h2>
+          <figure>
+            <div class="table-wrap" tabindex="0" aria-label="메시지 유형과 내용">
+              <table>
+                <thead><tr><th scope="col">메시지 유형</th><th scope="col">담고 있는 내용</th></tr></thead>
+                <tbody>
+                  <tr><td>HumanMessage</td><td>사용자가 입력한 질문</td></tr>
+                  <tr><td>AIMessage</td><td>LLM이 생성한 답변 또는 도구 호출 요청</td></tr>
+                  <tr><td>ToolMessage</td><td>도구가 실행한 결과</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </figure>
+          <p>이 세 종류의 메시지가 State의 messages에 순서대로 누적된다.</p>
+        </section>
+
+        <section aria-labelledby="graph-structure">
+          <h2 id="graph-structure">웹 검색 에이전트의 그래프 구조</h2>
+          <figure class="diagram">
+            <img src="../assets/langgraph-web-search-agent.png" alt="START에서 chatbot으로 이동한다. Tool Call이 있으면 tools로 이동해 chatbot으로 돌아오고, No Tool Call이면 END로 종료한다.">
+          </figure>
+          <ul>
+            <li>chatbot에서 도구 호출 요청이 발생하면 tools로 이동한다.</li>
+            <li>tools는 실행 결과를 State에 저장하고 다시 chatbot으로 이동한다.</li>
+            <li>추가 도구 호출이 필요 없으면 END로 이동해 종료한다.</li>
+          </ul>
+          <p>점선은 조건부 Edge, 실선은 일반 Edge를 의미한다.</p>
+        </section>
+
+        <section aria-labelledby="code-example">
+          <h2 id="code-example">실제 코드 예시</h2>
+          <p class="code-file">agent.py</p>
+
+          <h4>1. 도구와 LLM 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-control">from</span> typing <span class="tok-control">import</span> <span class="tok-type">Annotated</span></span>
+<span class="code-line"><span class="tok-control">from</span> typing_extensions <span class="tok-control">import</span> <span class="tok-type">TypedDict</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-control">from</span> langgraph<span class="tok-operator">.</span>graph <span class="tok-control">import</span> <span class="tok-type">StateGraph</span><span class="tok-operator">,</span> <span class="tok-constant">START</span><span class="tok-operator">,</span> <span class="tok-constant">END</span></span>
+<span class="code-line"><span class="tok-control">from</span> langgraph<span class="tok-operator">.</span>graph<span class="tok-operator">.</span>message <span class="tok-control">import</span> add_messages</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-control">from</span> langchain_google_genai <span class="tok-control">import</span> <span class="tok-type">ChatGoogleGenerativeAI</span></span>
+<span class="code-line"><span class="tok-control">from</span> langchain_tavily <span class="tok-control">import</span> <span class="tok-type">TavilySearch</span></span>
+<span class="code-line"><span class="tok-control">from</span> langchain_core<span class="tok-operator">.</span>messages <span class="tok-control">import</span> <span class="tok-type">ToolMessage</span></span>
+<span class="code-line"><span class="tok-control">import</span> json</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-control">from</span> dotenv <span class="tok-control">import</span> load_dotenv</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-function">load_dotenv</span><span class="tok-bracket">(</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment">### 도구 정의 ###</span></span>
+<span class="code-line">tool <span class="tok-operator">=</span> <span class="tok-type">TavilySearch</span><span class="tok-bracket">(</span>max_results <span class="tok-operator">=</span> <span class="tok-number">3</span><span class="tok-bracket">)</span></span>
+<span class="code-line">tools <span class="tok-operator">=</span> <span class="tok-bracket">[</span>tool<span class="tok-bracket">]</span></span>
+<span class="code-line"></span>
+<span class="code-line">llm <span class="tok-operator">=</span> <span class="tok-type">ChatGoogleGenerativeAI</span><span class="tok-bracket">(</span>model <span class="tok-operator">=</span> <span class="tok-string">&quot;gemini-helium&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line">llm_with_tools <span class="tok-operator">=</span> llm<span class="tok-operator">.</span><span class="tok-function">bind_tools</span><span class="tok-bracket">(</span>tools<span class="tok-bracket">)</span> <span class="tok-comment"># 타빌리 서치 도구를 사용하는 LLM</span></span></code></pre>
+          <p>웹 검색 도구를 LLM에 연결한다.</p>
+
+          <h4>2. State 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-comment">### 그래프 상태 정의 ###</span></span>
+<span class="code-line"><span class="tok-keyword">class</span> <span class="tok-type">State</span><span class="tok-bracket">(</span><span class="tok-type">TypedDict</span><span class="tok-bracket">)</span><span class="tok-operator">:</span> <span class="tok-comment"># 메시지 목록을 관리하는 그래프 상태</span></span>
+<span class="code-line">    messages<span class="tok-operator">:</span> <span class="tok-type">Annotated</span><span class="tok-bracket">[</span><span class="tok-type">list</span><span class="tok-operator">,</span> add_messages<span class="tok-bracket">]</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph_builder <span class="tok-operator">=</span> <span class="tok-type">StateGraph</span><span class="tok-bracket">(</span><span class="tok-type">State</span><span class="tok-bracket">)</span></span></code></pre>
+          <p>messages에 HumanMessage, AIMessage, ToolMessage를 저장하고, add_messages Reducer를 통해 메시지를 누적한다.</p>
+
+          <h4>3. Node 정의 — chatbot</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-comment">### 그래프 노드 추가 ###</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment">#### 챗봇 노드 ####</span></span>
+<span class="code-line"><span class="tok-keyword">def</span> <span class="tok-function">chatbot</span><span class="tok-bracket">(</span>state<span class="tok-operator">:</span> <span class="tok-type">State</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    response <span class="tok-operator">=</span> llm_with_tools<span class="tok-operator">.</span><span class="tok-function">invoke</span><span class="tok-bracket">(</span>state<span class="tok-bracket">[</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-bracket">]</span><span class="tok-bracket">)</span></span>
+<span class="code-line">    <span class="tok-control">return</span> <span class="tok-bracket">{</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">:</span> <span class="tok-bracket">[</span>response<span class="tok-bracket">]</span><span class="tok-bracket">}</span></span>
+<span class="code-line"></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_node</span><span class="tok-bracket">(</span><span class="tok-string">&quot;chatbot&quot;</span><span class="tok-operator">,</span> chatbot<span class="tok-bracket">)</span></span></code></pre>
+          <p>State의 메시지를 LLM에 전달하고 응답을 State에 반영한다.</p>
+
+          <h4>Node 정의 — tools</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-keyword">class</span> <span class="tok-type">BasicToolNode</span><span class="tok-operator">:</span></span>
+<span class="code-line">    <span class="tok-string">&quot;&quot;&quot;</span></span>
+<span class="code-line"><span class="tok-string">    마지막 AIMessages에서 요청된 도구를 실행하는 노드</span></span>
+<span class="code-line"><span class="tok-string">    &quot;&quot;&quot;</span></span>
+<span class="code-line">    <span class="tok-keyword">def</span> <span class="tok-function">__init__</span><span class="tok-bracket">(</span>self<span class="tok-operator">,</span> tools<span class="tok-operator">:</span> <span class="tok-type">list</span><span class="tok-bracket">)</span> <span class="tok-operator">-&gt;</span> <span class="tok-constant">None</span><span class="tok-operator">:</span></span>
+<span class="code-line">        self<span class="tok-operator">.</span>tools_by_name <span class="tok-operator">=</span> <span class="tok-bracket">{</span>tool<span class="tok-operator">.</span>name<span class="tok-operator">:</span> tool <span class="tok-control">for</span> tool <span class="tok-control">in</span> tools<span class="tok-bracket">}</span></span>
+<span class="code-line">        <span class="tok-comment"># [&quot;tavily_search&quot;: TavilySearch()]</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="tok-keyword">def</span> <span class="tok-function">__call__</span><span class="tok-bracket">(</span>self<span class="tok-operator">,</span> inputs<span class="tok-operator">:</span> <span class="tok-type">dict</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">        <span class="tok-comment"># chatbot 노드에서 업데이트된 도구 호출 결과를 확인하기 위해 메시지 가져오기</span></span>
+<span class="code-line">        <span class="tok-control">if</span> messages <span class="tok-operator">:=</span> inputs<span class="tok-operator">.</span><span class="tok-function">get</span><span class="tok-bracket">(</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">,</span> <span class="tok-bracket">[</span><span class="tok-bracket">]</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">            message <span class="tok-operator">=</span> messages<span class="tok-bracket">[</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-bracket">]</span></span>
+<span class="code-line">        </span>
+<span class="code-line">        <span class="tok-control">else</span><span class="tok-operator">:</span></span>
+<span class="code-line">            <span class="tok-control">raise</span> <span class="tok-type">ValueError</span><span class="tok-bracket">(</span><span class="tok-string">&quot;ERROR: 입력에 메시지가 없습니다.&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">        outputs <span class="tok-operator">=</span> <span class="tok-bracket">[</span><span class="tok-bracket">]</span></span>
+<span class="code-line">        <span class="tok-control">for</span> tool_call <span class="tok-control">in</span> message<span class="tok-operator">.</span>tool_calls<span class="tok-operator">:</span></span>
+<span class="code-line">            tool_result <span class="tok-operator">=</span> self<span class="tok-operator">.</span>tools_by_name<span class="tok-bracket">[</span>tool_call<span class="tok-bracket">[</span><span class="tok-string">&quot;name&quot;</span><span class="tok-bracket">]</span><span class="tok-bracket">]</span><span class="tok-operator">.</span><span class="tok-function">invoke</span><span class="tok-bracket">(</span></span>
+<span class="code-line">                tool_call<span class="tok-bracket">[</span><span class="tok-string">&quot;args&quot;</span><span class="tok-bracket">]</span></span>
+<span class="code-line">            <span class="tok-bracket">)</span> <span class="tok-comment"># Tool 호출 실행</span></span>
+<span class="code-line">            outputs<span class="tok-operator">.</span><span class="tok-function">append</span><span class="tok-bracket">(</span> <span class="tok-comment"># Tool 호출 결과(ToolMessage) 추가</span></span>
+<span class="code-line">                <span class="tok-type">ToolMessage</span><span class="tok-bracket">(</span> <span class="tok-comment"># 도구 메시지(도구 실행 결과)</span></span>
+<span class="code-line">                    <span class="tok-comment"># 파이썬 객체를 JSON 문자열로 바꿔 줌.</span></span>
+<span class="code-line">                    content <span class="tok-operator">=</span> json<span class="tok-operator">.</span><span class="tok-function">dumps</span><span class="tok-bracket">(</span>tool_result<span class="tok-operator">,</span> ensure_ascii <span class="tok-operator">=</span> <span class="tok-constant">False</span><span class="tok-bracket">)</span><span class="tok-operator">,</span></span>
+<span class="code-line">                    <span class="tok-comment"># ensure_ascii: 비ASCII 문자를 유니코드 이스케이프로 바꿈</span></span>
+<span class="code-line">                    <span class="tok-comment"># 이 값을 False로 주면 한글이 그대로 남음</span></span>
+<span class="code-line">                    name <span class="tok-operator">=</span> tool_call<span class="tok-bracket">[</span><span class="tok-string">&quot;name&quot;</span><span class="tok-bracket">]</span><span class="tok-operator">,</span></span>
+<span class="code-line">                    tool_call_id <span class="tok-operator">=</span> tool_call<span class="tok-bracket">[</span><span class="tok-string">&quot;id&quot;</span><span class="tok-bracket">]</span></span>
+<span class="code-line">                <span class="tok-bracket">)</span></span>
+<span class="code-line">            <span class="tok-bracket">)</span></span>
+<span class="code-line">        <span class="tok-control">return</span> <span class="tok-bracket">{</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">:</span> outputs<span class="tok-bracket">}</span></span>
+<span class="code-line"></span>
+<span class="code-line">tool_node <span class="tok-operator">=</span> <span class="tok-type">BasicToolNode</span><span class="tok-bracket">(</span>tools <span class="tok-operator">=</span> <span class="tok-bracket">[</span>tool<span class="tok-bracket">]</span><span class="tok-bracket">)</span></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_node</span><span class="tok-bracket">(</span><span class="tok-string">&quot;tools&quot;</span><span class="tok-operator">,</span> tool_node<span class="tok-bracket">)</span></span></code></pre>
+          <p>AIMessage에 담긴 도구 호출 요청을 실제로 실행하고, 결과를 ToolMessage로 반환한다.</p>
+
+          <h4>4. Routing Function 정의</h4>
+          <pre><code class="language-python"><span class="code-line"><span class="tok-comment">### 조건부 엣지 추가 ###</span></span>
+<span class="code-line"><span class="tok-keyword">def</span> <span class="tok-function">route_tools</span><span class="tok-bracket">(</span>state<span class="tok-operator">:</span> <span class="tok-type">State</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">    <span class="tok-string">&quot;&quot;&quot;</span></span>
+<span class="code-line"><span class="tok-string">    마지막 메시지에 도구 호출이 있는 경우, ToolNode로 라우팅하고 그렇지 않으면 END로 라우팅</span></span>
+<span class="code-line"><span class="tok-string">    &quot;&quot;&quot;</span></span>
+<span class="code-line">    <span class="tok-control">if</span> <span class="tok-function">isinstance</span><span class="tok-bracket">(</span>state<span class="tok-operator">,</span> <span class="tok-type">list</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">        ai_message <span class="tok-operator">=</span> state<span class="tok-bracket">[</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-bracket">]</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="tok-control">elif</span> messages <span class="tok-operator">:=</span> state<span class="tok-operator">.</span><span class="tok-function">get</span><span class="tok-bracket">(</span><span class="tok-string">&quot;messages&quot;</span><span class="tok-operator">,</span> <span class="tok-bracket">[</span><span class="tok-bracket">]</span><span class="tok-bracket">)</span><span class="tok-operator">:</span></span>
+<span class="code-line">        ai_message <span class="tok-operator">=</span> messages<span class="tok-bracket">[</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-bracket">]</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="tok-control">else</span><span class="tok-operator">:</span></span>
+<span class="code-line">        <span class="tok-control">raise</span> <span class="tok-type">ValueError</span><span class="tok-bracket">(</span><span class="tok-string">f&quot;ERROR: 입력에 메시지가 없습니다. 상태: {state}&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="tok-control">if</span> <span class="tok-function">hasattr</span><span class="tok-bracket">(</span>ai_message<span class="tok-operator">,</span> <span class="tok-string">&quot;tool_calls&quot;</span><span class="tok-bracket">)</span> <span class="tok-control">and</span> <span class="tok-function">len</span><span class="tok-bracket">(</span>ai_message<span class="tok-operator">.</span>tool_calls<span class="tok-bracket">)</span> <span class="tok-operator">&gt;</span> <span class="tok-number">0</span><span class="tok-operator">:</span></span>
+<span class="code-line">        <span class="tok-control">return</span> <span class="tok-string">&quot;tools&quot;</span></span>
+<span class="code-line">    <span class="tok-control">return</span> <span class="tok-constant">END</span></span></code></pre>
+          <p>마지막 메시지에 도구 호출 요청이 있는지 확인하여 다음 실행 경로를 결정한다.</p>
+
+          <h4>5. Edge 정의 및 그래프 컴파일</h4>
+          <pre><code class="language-python"><span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_conditional_edges</span><span class="tok-bracket">(</span></span>
+<span class="code-line">    <span class="tok-string">&quot;chatbot&quot;</span><span class="tok-operator">,</span></span>
+<span class="code-line">    route_tools<span class="tok-operator">,</span></span>
+<span class="code-line">    <span class="tok-bracket">{</span><span class="tok-string">&quot;tools&quot;</span><span class="tok-operator">:</span> <span class="tok-string">&quot;tools&quot;</span><span class="tok-operator">,</span> <span class="tok-constant">END</span><span class="tok-operator">:</span> <span class="tok-constant">END</span><span class="tok-bracket">}</span></span>
+<span class="code-line"><span class="tok-bracket">)</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="tok-comment">### 나머지 엣지 추가 및 그래프 컴파일 ###</span></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_edge</span><span class="tok-bracket">(</span><span class="tok-string">&quot;tools&quot;</span><span class="tok-operator">,</span> <span class="tok-string">&quot;chatbot&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line">graph_builder<span class="tok-operator">.</span><span class="tok-function">add_edge</span><span class="tok-bracket">(</span><span class="tok-constant">START</span><span class="tok-operator">,</span> <span class="tok-string">&quot;chatbot&quot;</span><span class="tok-bracket">)</span></span>
+<span class="code-line">graph <span class="tok-operator">=</span> graph_builder<span class="tok-operator">.</span><span class="tok-function">compile</span><span class="tok-bracket">(</span><span class="tok-bracket">)</span></span></code></pre>
+          <p>조건부 Edge와 일반 Edge를 연결해 검색 결과를 다시 LLM에 전달하는 반복 구조를 완성한다.</p>
+        </section>
+
+        <section aria-labelledby="execution">
+          <h2 id="execution">그래프 실행 방식</h2>
+          <figure>
+            <div class="table-wrap" tabindex="0" aria-label="그래프 실행 방식 비교">
+              <table class="execution-table">
+                <thead><tr><th scope="col">실행 방식</th><th scope="col">반환되는 결과</th><th scope="col">사용 목적</th></tr></thead>
+                <tbody>
+                  <tr><td>invoke</td><td>최종 결과를 한 번에 반환</td><td>최종 결과 확인</td></tr>
+                  <tr><td>ainvoke</td><td>최종 결과를 비동기로 반환</td><td>여러 요청 처리</td></tr>
+                  <tr><td>stream — updates</td><td>Node별 변경된 State</td><td>실행 과정 추적</td></tr>
+                  <tr><td>stream — values</td><td>단계별 전체 State</td><td>상태 변화 확인</td></tr>
+                  <tr><td>stream — messages</td><td>LLM이 생성하는 토큰</td><td>답변 실시간 표시</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </figure>
+          <p>astream을 사용하면 스트리밍도 비동기로 처리할 수 있다.</p>
+          <p><strong>어떤 형태의 결과를 받고 싶은지에 따라 실행 방식을 선택한다.</strong></p>
+        </section>
+
+        <section aria-labelledby="summary">
+          <h2 id="summary">정리</h2>
+          <p>AI에게 도구 호출 에이전트의 구현을 지시할 때 다음 내용을 명확하게 전달할 수 있어야 함.</p>
+          <ul>
+            <li>LLM에 어떤 도구를 연결할지</li>
+            <li>Tool Call을 받아 어떤 입력값으로 도구를 실행할지</li>
+            <li>도구 실행 결과를 messages 또는 search_results 중 어디에 저장하고, 기존 값에 누적할지 덮어쓸지</li>
+            <li>마지막 AIMessage에 tool_calls가 존재하고 비어 있지 않으면 tools로 이동하고, 그 외에는 END로 종료할지</li>
+            <li>최종 결과, Node별 상태 변화, LLM 토큰 중 무엇을 반환받을지</li>
+          </ul>
+        </section>
+
+        <aside class="source-note" aria-label="참고자료">
+          참고자료 — 부경대학교 AI 에이전트 설계·구현 프로젝트(중급), 「웹 검색 에이전트 만들기」, 2026.12.23 공유 교안, pp. 4–6, 14–31, 32–51.<br>
+          실습 코드 — web_agent/agent.py.
+        </aside>
+      </article>
+      <p class="back"><a href="ai-agent-education.html">← 부경대 AI 에이전트 교육</a></p>
+    </main>
+    <footer class="site-foot"><span>© 2026 박석민</span><span>대한민국 부산</span></footer>
+  </div>
+</body>
+</html>
