@@ -337,3 +337,38 @@ img[src$="cold-spray-microstructure-evolution.png"] {
   transform: translateX(-50%);
 }
 img[src$="cold-spray-temperature-mechanisms.png"] { width: 60% !important; }
+
+/* Study notes share the typography of the existing long-form articles. */
+.study-note {
+  font-family: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", Batang, serif;
+  line-height: 1.85;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.study-note h1 {
+  margin: 44px 0 30px;
+  font-size: clamp(25px, 4.6vw, 34px);
+  line-height: 1.55;
+  letter-spacing: -.035em;
+  font-weight: 700;
+}
+.study-note h2 {
+  margin: 51px 0 16px;
+  font-family: inherit;
+  font-size: 23px;
+  line-height: 1.55;
+  letter-spacing: -.025em;
+  text-transform: none;
+  font-weight: 700;
+  color: #111;
+}
+html[lang="ko"] .study-note h2 { letter-spacing: -.025em; }
+.study-note figcaption {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #777;
+}
+@media (max-width: 480px) {
+  .study-note h2 { font-size: 21px; }
+}
