@@ -339,14 +339,14 @@ img[src$="cold-spray-microstructure-evolution.png"] {
 img[src$="cold-spray-temperature-mechanisms.png"] { width: 60% !important; }
 
 /* Match the dynamic recrystallization study headings. */
-.core-study {
+.study-note {
   font-family: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", Batang, serif;
 }
-.core-study h1 + p {
+.study-note h1 + p {
   margin-top: 34px;
 }
-.core-study h2,
-html[lang="ko"] .core-study h2 {
+.study-note h2,
+html[lang="ko"] .study-note h2 {
   margin: 34px 0 14px;
   font-family: inherit;
   font-size: 17px;
