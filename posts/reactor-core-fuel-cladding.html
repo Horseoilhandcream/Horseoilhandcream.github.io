@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-title-en="노심, LWR 피복관 — Seokmin Park" data-title-ko="노심, LWR 피복관 — 박석민">
+<html lang="en" data-title-en="노심, LWR 피복관(Core, LWR Cladding) — Seokmin Park" data-title-ko="노심, LWR 피복관(Core, LWR Cladding) — 박석민">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>노심, LWR 피복관 — Seokmin Park</title>
+<title>노심, LWR 피복관(Core, LWR Cladding) — Seokmin Park</title>
 <meta name="description" content="Study notes on cold spray technology.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <meta name="author" content="Seokmin Park">
@@ -38,7 +38,7 @@
   </header>
 
   <main lang="ko">
-    <h1>노심, LWR 피복관</h1>
+    <h1>노심, LWR 피복관(Core, LWR Cladding)</h1>
     <p>경수로(LWR)의 노심은 핵연료가 모여 핵분열이 일어나는 영역입니다. 연료집합체는 여러 연료봉을 묶은 구조이며, 연료봉은 핵연료 펠릿을 피복관으로 감싸 만든 것입니다.</p>
     <figure>
       <img src="../assets/reactor-core-fuel-cladding.png" alt="가압경수로 압력용기 안의 노심과 연료집합체, 연료봉 단면의 핵연료 펠릿·피복관·Cr 코팅 및 냉각수 위치를 나타낸 개념도">
@@ -46,6 +46,21 @@
     </figure>
     <p>그림 오른쪽에서 안쪽부터 핵연료 펠릿, Zr 합금 피복관, Cr 코팅, 냉각수 순서입니다. 피복관은 핵연료를 감싸 방사성 물질이 냉각수로 빠져나가는 것을 막는 방벽이며, 연료에서 생긴 열을 냉각수로 전달합니다.</p>
     <p>Cr 코팅은 피복관 바깥 표면에 입히는 층입니다. 논문은 사고 시 고온 수증기 환경에서 Zr 합금의 산화를 늦추기 위한 코팅으로 이를 다룹니다.</p>
+    <h2>노심과 피복관</h2>
+    <ul class="dash">
+      <li><strong>노심(Core)</strong>은 핵연료가 모여 핵분열이 일어나는 영역입니다.</li>
+      <li><strong>피복관(Cladding)</strong>은 핵연료를 감싸는 금속관입니다.</li>
+      <li><strong>경수로(LWR)</strong>는 일반적인 물인 경수를 냉각재로 사용해 노심에서 발생한 열을 가져가는 원자로입니다. LWR cladding은 경수로의 연료 피복관을 뜻합니다.</li>
+      <li>논문에서 다루는 Zr 합금은 피복관 재료로서 중성자를 적게 흡수하고 냉각수에 대한 내식성이 좋습니다.</li>
+    </ul>
+    <h2>중성자 흡수와 중성자 경제성</h2>
+    <ul class="dash">
+      <li>핵분열이 일어나면 에너지와 중성자가 생성됩니다.</li>
+      <li>생성된 중성자가 다른 핵연료의 원자핵에 흡수되면 또 다른 핵분열이 일어날 수 있습니다.</li>
+      <li>중성자가 핵연료에 도달하기 전에 피복관 재료에 흡수되면, 그 중성자는 다른 핵연료의 핵분열에 참여할 수 없습니다.</li>
+      <li>따라서 피복관이 중성자를 적게 흡수할수록 연쇄적인 핵분열을 유지하는 데 유리합니다.</li>
+      <li><strong>Zr 합금은 열중성자 흡수 단면적이 작아 중성자 경제성(neutron economy)이 좋습니다.</strong></li>
+    </ul>
     <p class="small muted">참고: Yeom &amp; Sridharan, <a href="https://doi.org/10.1016/j.anucene.2020.107835">Cold Spray Technology in Nuclear Energy Applications: A Review of Recent Advances</a>, pp. 4–6.</p>
     <p class="back"><a href="cold-spray-review-study.html">← Paper Study</a></p>
   </main>
