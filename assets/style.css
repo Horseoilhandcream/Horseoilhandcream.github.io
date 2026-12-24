@@ -326,3 +326,14 @@ figure a { border: 0; display: block; }
   .post-link { grid-template-columns: 1fr; gap: 4px; }
   .activity-link, .post-link { padding: 14px 0; }
 }
+
+/* Title-only entries and cold-spray study figure sizing */
+.post-link:has(> .post-title:only-child) { grid-template-columns: minmax(0, 1fr); }
+img[src$="cold-spray-flow-curves.png"],
+img[src$="cold-spray-microstructure-evolution.png"] {
+  width: min(125%, calc(100vw - 32px)) !important;
+  max-width: none !important;
+  margin-left: 50% !important;
+  transform: translateX(-50%);
+}
+img[src$="cold-spray-temperature-mechanisms.png"] { width: 60% !important; }
