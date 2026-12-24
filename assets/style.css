@@ -342,6 +342,9 @@ img[src$="cold-spray-temperature-mechanisms.png"] { width: 60% !important; }
 .core-study {
   font-family: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", Batang, serif;
 }
+.core-study h1 + p {
+  margin-top: 34px;
+}
 .core-study h2,
 html[lang="ko"] .core-study h2 {
   margin: 34px 0 14px;
