@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="동적 재결정 — Seokmin Park" data-title-ko="동적 재결정 — 박석민">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동적 재결정 — Seokmin Park</title>
+<meta name="description" content="Study notes on cold spray technology.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta name="author" content="Seokmin Park">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/lang.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <button type="button" data-set-lang="en">EN</button>
+    <span class="sep">/</span>
+    <button type="button" data-set-lang="ko">KR</button>
+  </div>
+
+  <header class="site-head">
+    <a class="site-name" href="../index.html" data-en="Seokmin Park" data-ko="박석민">Seokmin Park</a>
+    <p class="site-sub" data-en="Materials · Process · Computation" data-ko="소재 · 공정 · 계산">Materials · Process · Computation</p>
+    <nav>
+      <a href="../about.html" data-en="About" data-ko="소개">About</a>
+      <a href="../research.html" data-en="Research" data-ko="연구">Research</a>
+      <a href="../projects.html" data-en="Projects" data-ko="프로젝트">Projects</a>
+      <a href="../writing.html" class="current" aria-current="page" data-en="Writing" data-ko="글">Writing</a>
+      <a href="../failures.html" class="failures" data-en="Failures" data-ko="실패">Failures</a>
+      <a href="../contact.html" data-en="Contact" data-ko="연락">Contact</a>
+    </nav>
+    <hr class="rule">
+  </header>
+
+  <main style="font-family: 'Noto Serif KR', 'AppleMyungjo', 'Nanum Myeongjo', Batang, serif;">
+    <h1>동적 재결정(Dynamic recrystallization)</h1>
+    <h2 style="font-family: inherit; font-size: 17px; letter-spacing: 0; text-transform: none; color: #111; margin: 34px 0 14px"><strong>동적 재결정(Dynamic recrystallization)이란 무엇인가?</strong></h2>
+    <ul class="dash">
+      <li>콜드 스프레이에서 분말이 substrate에 매우 빠르게 충돌하면 분말이 찌그러지며 극심한 소성변형이 발생합니다.</li>
+      <li>이 과정에서 전위(dislocation)가 증가하고 변형 에너지가 축적됩니다.</li>
+      <li>입자와 substrate가 맞닿는 계면 부근에서 소성변형으로 생긴 열이 빠져나갈 시간이 부족하면 국부 온도가 상승하고, 연화로 변형이 집중되는 단열 전단 불안정성(adiabatic shear instability)이 일어날 수 있습니다.</li>
+      <li>고체 상태에서 변형 중 축적된 에너지와 국부적인 온도 상승이 재결정을 돕고, 미세한 등축 결정립(fine equiaxed grains)이 형성될 수 있습니다. 콜드 스프레이 Cr 코팅에서 동적 재결정은 가능한 기구로 제시됩니다.</li>
+    </ul>
+
+    <figure style="margin: 32px 0 0; text-align: center">
+      <img src="../assets/cold-spray-flow-curves.png" width="1572" height="808" alt="냉간·열간 변형의 유동곡선" style="display: block; width: 112%; max-width: none; height: auto; margin-left: -6%">
+      <figcaption style="margin: 10px auto 0; color: #666; font-size: 0.85rem; line-height: 1.55">
+        <strong>그림 1. 냉간·열간 변형의 유동곡선</strong>
+      </figcaption>
+    </figure>
+    <p>세 곡선 모두 초기 변형 구간에서 가공경화(strain hardening)에 의해 응력이 증가하는 모습을 보여줍니다.</p>
+    <ul class="dash">
+      <li><strong>Cold curve</strong><br>가공경화가 우세하여 변형이 진행됨에 따라 응력이 계속 증가합니다.</li>
+      <li><strong>Dynamic recovery curve</strong><br>변형 중 전위 일부가 재배열하거나 소멸하는 동적 회복이 일어납니다. 가공경화와 회복이 균형을 이루면 변형이 계속되어도 응력은 대체로 일정하게 유지됩니다.</li>
+      <li><strong>Dynamic recrystallization curve</strong><br>변형 중 새로운 재결정립이 형성되고 성장하면서 연화가 진행됩니다. 연화가 가공경화보다 우세해지면 응력이 감소하고, 이후 경화와 연화가 균형을 이루면 응력이 대체로 일정해집니다.</li>
+    </ul>
+
+    <figure style="margin: 32px 0 0; text-align: center">
+      <img src="../assets/cold-spray-temperature-mechanisms.png" width="1199" height="1312" alt="온도에 따른 변형 및 연화 기구의 개념도" style="display: block; width: 75%; max-width: 100%; height: auto; margin: 0 auto">
+      <figcaption style="margin: 10px auto 0; color: #666; font-size: 0.85rem; line-height: 1.55"><strong>그림 2. 온도에 따른 변형 및 연화 기구</strong></figcaption>
+    </figure>
+    <figure style="margin: 32px 0 0; text-align: center">
+      <img src="../assets/cold-spray-microstructure-evolution.png" width="1536" height="652" alt="동적 회복과 동적 재결정에 따른 미세조직 변화" style="display: block; width: 112%; max-width: none; height: auto; margin-left: -6%">
+      <figcaption style="margin: 10px auto 0; color: #666; font-size: 0.85rem; line-height: 1.55">
+        <strong>그림 3. 동적 회복과 동적 재결정에 따른 미세조직 변화</strong>
+      </figcaption>
+    </figure>
+    <h2 style="font-family: inherit; font-size: 17px; letter-spacing: 0; text-transform: none; color: #111; margin: 34px 0 14px"><strong>(a) Recovery</strong></h2>
+    <p>전위(⊥)들이 일부 소멸하거나 재배열되면서 아결정립(subgrains)이 형성됩니다. 변형이 계속되는 동안 전위의 생성과 회복에 따른 재배열·소멸이 대체로 균형을 이루면 아결정립 구조가 유지됩니다. 이때 변형률은 증가하지만 응력은 일정한 구간이 나타납니다.</p>
+    <h2 style="font-family: inherit; font-size: 17px; letter-spacing: 0; text-transform: none; color: #111; margin: 34px 0 14px"><strong>(b) Recrystallization</strong></h2>
+    <p>초기 결정립과 결정립계에서 변형이 진행되면 전위(⊥)가 발생하고 가공경화가 일어납니다. 변형이 진행되는 동안 내부 전위 밀도가 상대적으로 낮은 재결정립이 형성되고 성장합니다.</p>
+    <p>재결정에 따른 연화가 가공경화보다 우세해지면 응력이 감소합니다. 이후 두 효과가 대체로 균형을 이루면 변형률이 계속 증가하는 동안 응력은 일정하게 유지됩니다.</p>
+    <p>온도는 회복과 재결정을 돕고, 변형 중 축적된 에너지는 재결정립 형성과 성장의 구동력이 됩니다.</p>
+    <p><strong>고체 금속 내부의 재결정 핵 형성과 성장</strong></p>
+    <ul class="dash">
+      <li>변형된 금속에 전위가 축적되고, 회복 과정에서 전위가 재배열되어 아결정립이 형성될 수 있습니다.</li>
+      <li>상대적으로 전위 밀도가 낮은 영역과 주위 변형 조직 사이에는 저장 에너지 차이가 생깁니다.</li>
+      <li>조건이 맞으면 경계가 변형된 조직 쪽으로 이동하면서 낮은 전위 밀도의 영역이 성장하여 재결정립이 될 수 있습니다. 핵 형성 경로는 재료와 조건에 따라 달라집니다.</li>
+    </ul>
+    <figure style="text-align: center"><img src="../assets/cold-spray-recrystallization.jpg" alt="재결정 핵 형성과 조직 변화 관련 그림" style="display: block; width: 100%; height: auto; margin: 0 auto"><figcaption>그림 4. 재결정 핵 형성과 조직 변화</figcaption></figure>
+
+    
+    <p class="back"><a href="cold-spray-review-study.html">← Paper Study</a></p>
+    <section class="drx-sources" aria-label="이미지 출처" style="margin-top: 36px; color: #666; font-size: 0.82rem; line-height: 1.6">
+      <strong>이미지 출처</strong>
+      <div>그림 1: <a href="https://doi.org/10.1016/S1470-1804(07)80009-5">Verlinden 외 (2007), p. 103, Fig. 5.7</a> · <a href="https://www.intechopen.com/chapters/41650#F1">Quan (2013), Fig. 1</a></div>
+      <div>그림 2: AI generated</div>
+      <div>그림 3: <a href="https://doi.org/10.1016/S1470-1804(07)80009-5">Verlinden 외 (2007), p. 103, Fig. 5.8</a> · <a href="https://www.intechopen.com/chapters/41650#F2">Quan (2013), Fig. 2</a></div>
+      <div>그림 4: <a href="http://ijmmm.ustb.edu.cn/en/article/id/41eeb01e-cc75-4baa-b5a9-b018b6393ea3">International Journal of Minerals, Metallurgy and Materials 논문</a></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span data-en="© 2026 Seokmin Park" data-ko="© 2026 박석민">© 2026 Seokmin Park</span>
+    <span data-en="Busan, Republic of Korea" data-ko="대한민국 부산">Busan, Republic of Korea</span>
+  </footer>
+
+</div>
+</body>
+</html>
