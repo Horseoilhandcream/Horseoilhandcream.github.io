@@ -39,7 +39,8 @@
 
   <main class="study-note" lang="ko">
     <h1>상변태 방지(Avoiding Phase Transformation)</h1>
-    <p>논문은 코팅 공정을 고를 때 높은 증착 온도로 Zr 합금 모재에 상변태가 일어날 수 있다고 지적한다. 증착·후열처리 온도로 권고한 400°C는 경수로 피복관의 일반적인 최대 사용 온도를 참고한 공정 기준이다. 제조 중에는 피복관의 조직과 물성을 유지하는 것이 목적이고, 원자로 사고 시에는 고온에서 조직이 변한 피복관이 냉각 과정에서도 건전성을 유지하는지가 중요하다. <a href="https://www.osti.gov/servlets/purl/1850457#page=5">Yeom &amp; Sridharan (2021), pp. 5–6</a></p>
+    <p>박막 증착 중 그리고 원자로 가동 중 의도치 않은 상변태를 방지해야 한다고 언급</p>
+    <p>상변태를 방지해야 하는 이유는 “부피 변화로 인한 변형”을 들 수 있음</p>
 
     <h2>Zr과 Zircaloy-4의 상변태</h2>
     <p>순수 Zr은 평형에서 약 863°C를 경계로 저온의 α상(HCP)과 고온의 β상(BCC) 사이에서 변태한다. Zircaloy-4처럼 합금 원소가 들어가면 두 상이 공존하는 온도 구간이 생긴다.</p>
@@ -49,11 +50,17 @@
       <li><strong>약 810–980°C</strong> — α상과 β상이 공존한다.</li>
       <li><strong>약 980°C 초과</strong> — 모재의 기지는 β상(BCC)이다.</li>
     </ul>
-    <p>이 범위는 조성에 따라 달라질 수 있다. 특히 산소 함량이 변태 온도에 영향을 준다. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0921509312009240">Zircaloy-4 변태 및 냉각 실험</a></p>
-
     <h2>부피 변화와 코팅의 계면 응력</h2>
-    <p>이상적인 HCP와 BCC의 원자 충진율은 각각 약 74%와 68%다. 충진율은 원자를 구로 가정했을 때 단위격자 안에서 원자가 차지하는 부피 비율이다. 실제 부피 변화의 방향은 각 상의 격자 치수와 온도에 따라 결정된다. Zr 합금을 가열할 때는 α→β 변태에 따른 소폭의 부피 수축이 보고됐다. <a href="https://www.sciencedirect.com/science/article/pii/S1359646204003264">Zr 합금의 상변태 및 변형 실험</a></p>
-    <p>Cr 코팅과 Zr 피복관은 서로 붙어 있어 자유롭게 팽창하거나 수축하기 어렵다. 열팽창 차이와 모재의 변태 변형이 겹치면 계면에 응력이 생긴다. 이 응력이 충분히 크면 피복관의 변형이나 코팅의 균열·박리로 이어질 수 있다. 보호층이 손상되면 고온 수증기가 Zr 모재에 닿아 산화가 빨라질 수 있다.</p>
+    <p>HCP, BCC 각각의 원자 충진율은 74%, 68%.</p>
+    <p>충진율이 높다는 것은 빈 공간이 적다는 것이고, 온도가 변하며 빽빽한 HCP 구조로부터 느슨한 BCC 구조로 결정구조에 변화가 생기면 질량이 그대로인 상태에서 부피 증가하는 모습을 보임</p>
+    <p>이러한 과정에서 코팅층과 모재(Zr 피복관)이 서로 다르게 팽창하게 되면 피복관이 뒤틀리거나 코팅층 박리가 일어나기에 상변태를 방지해야 한다고 이야기하는 것</p>
+
+    <h2>출처</h2>
+    <ul class="dash">
+      <li><a href="https://www.osti.gov/servlets/purl/1850457#page=5">Yeom &amp; Sridharan (2021), pp. 5–6</a></li>
+      <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0921509312009240">Zircaloy-4 변태 및 냉각 실험</a></li>
+      <li><a href="https://www.sciencedirect.com/science/article/pii/S1359646204003264">Zr 합금의 상변태 및 변형 실험</a></li>
+    </ul>
 
     <p class="back"><a href="cold-spray-review-study.html">← Paper Study</a></p>
   </main>
