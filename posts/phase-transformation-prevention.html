@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="상변태 방지(Avoiding Phase Transformation) — Seokmin Park" data-title-ko="상변태 방지(Avoiding Phase Transformation) — 박석민">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상변태 방지(Avoiding Phase Transformation) — Seokmin Park</title>
+<meta name="description" content="Study notes on phase transformation in Zircaloy-4 fuel cladding.">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta name="author" content="Seokmin Park">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=study-headings-2">
+<script src="../assets/lang.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <button type="button" data-set-lang="en">EN</button>
+    <span class="sep">/</span>
+    <button type="button" data-set-lang="ko">KR</button>
+  </div>
+
+  <header class="site-head">
+    <a class="site-name" href="../index.html" data-en="Seokmin Park" data-ko="박석민">Seokmin Park</a>
+    <p class="site-sub" data-en="Materials · Process · Computation" data-ko="소재 · 공정 · 계산">Materials · Process · Computation</p>
+    <nav>
+      <a href="../about.html" data-en="About" data-ko="소개">About</a>
+      <a href="../research.html" data-en="Research" data-ko="연구">Research</a>
+      <a href="../projects.html" data-en="Projects" data-ko="프로젝트">Projects</a>
+      <a href="../writing.html" class="current" aria-current="page" data-en="Writing" data-ko="글">Writing</a>
+      <a href="../failures.html" class="failures" data-en="Failures" data-ko="실패">Failures</a>
+      <a href="../contact.html" data-en="Contact" data-ko="연락">Contact</a>
+    </nav>
+    <hr class="rule">
+  </header>
+
+  <main class="study-note" lang="ko">
+    <h1>상변태 방지(Avoiding Phase Transformation)</h1>
+    <p>논문은 코팅 공정을 고를 때 높은 증착 온도로 Zr 합금 모재에 상변태가 일어날 수 있다고 지적한다. 증착·후열처리 온도로 권고한 400°C는 경수로 피복관의 일반적인 최대 사용 온도를 참고한 공정 기준이다. 제조 중에는 피복관의 조직과 물성을 유지하는 것이 목적이고, 원자로 사고 시에는 고온에서 조직이 변한 피복관이 냉각 과정에서도 건전성을 유지하는지가 중요하다. <a href="https://www.osti.gov/servlets/purl/1850457#page=5">Yeom &amp; Sridharan (2021), pp. 5–6</a></p>
+
+    <h2>Zr과 Zircaloy-4의 상변태</h2>
+    <p>순수 Zr은 평형에서 약 863°C를 경계로 저온의 α상(HCP)과 고온의 β상(BCC) 사이에서 변태한다. Zircaloy-4처럼 합금 원소가 들어가면 두 상이 공존하는 온도 구간이 생긴다.</p>
+    <p>평형에 가까운 조건에서 Zircaloy-4 모재의 대표적인 변태 구간은 다음과 같다.</p>
+    <ul class="dash">
+      <li><strong>약 810°C 미만</strong> — 모재의 기지는 α상(HCP)이다.</li>
+      <li><strong>약 810–980°C</strong> — α상과 β상이 공존한다.</li>
+      <li><strong>약 980°C 초과</strong> — 모재의 기지는 β상(BCC)이다.</li>
+    </ul>
+    <p>이 범위는 조성에 따라 달라질 수 있다. 특히 산소 함량이 변태 온도에 영향을 준다. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0921509312009240">Zircaloy-4 변태 및 냉각 실험</a></p>
+
+    <h2>부피 변화와 코팅의 계면 응력</h2>
+    <p>이상적인 HCP와 BCC의 원자 충진율은 각각 약 74%와 68%다. 충진율은 원자를 구로 가정했을 때 단위격자 안에서 원자가 차지하는 부피 비율이다. 실제 부피 변화의 방향은 각 상의 격자 치수와 온도에 따라 결정된다. Zr 합금을 가열할 때는 α→β 변태에 따른 소폭의 부피 수축이 보고됐다. <a href="https://www.sciencedirect.com/science/article/pii/S1359646204003264">Zr 합금의 상변태 및 변형 실험</a></p>
+    <p>Cr 코팅과 Zr 피복관은 서로 붙어 있어 자유롭게 팽창하거나 수축하기 어렵다. 열팽창 차이와 모재의 변태 변형이 겹치면 계면에 응력이 생긴다. 이 응력이 충분히 크면 피복관의 변형이나 코팅의 균열·박리로 이어질 수 있다. 보호층이 손상되면 고온 수증기가 Zr 모재에 닿아 산화가 빨라질 수 있다.</p>
+
+    <p class="back"><a href="cold-spray-review-study.html">← Paper Study</a></p>
+  </main>
+
+  <footer class="site-foot">
+    <span data-en="© 2026 Seokmin Park" data-ko="© 2026 박석민">© 2026 Seokmin Park</span>
+    <span data-en="Busan, Republic of Korea" data-ko="대한민국 부산">Busan, Republic of Korea</span>
+  </footer>
+
+</div>
+</body>
+</html>
